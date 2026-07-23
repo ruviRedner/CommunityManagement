@@ -6,10 +6,12 @@
   "private": true,
   "devDependencies": {
     "@eslint/js": "^9.8.0",
+    "@nestjs/schematics": "^11.0.0",
     "@nx/devkit": "23.1.0",
     "@nx/eslint": "23.1.0",
     "@nx/eslint-plugin": "23.1.0",
     "@nx/js": "23.1.0",
+    "@nx/nest": "^23.1.0",
     "@nx/playwright": "23.1.0",
     "@nx/react": "^23.1.0",
     "@nx/vite": "23.1.0",
