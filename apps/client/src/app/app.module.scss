@@ -1,1 +1,12 @@
-/* Your styles goes here. */
+@use '../styles/variables' as variables;
+
+.container {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: variables.$color-background;
+  text-align: center;
+}

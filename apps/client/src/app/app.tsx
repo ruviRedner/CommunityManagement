@@ -1,15 +1,16 @@
-// Uncomment this line to use CSS modules
-// import styles from './app.module.scss';
-import NxWelcome from "./nx-welcome";
+import { Typography } from 'antd';
 
-export function App() {
+import styles from './App.module.scss';
+
+const { Title, Text } = Typography;
+
+export const App = () => {
   return (
-    <div>
-      <NxWelcome title="client"/>
-    </div>
+    <main className={styles.container}>
+      <Title level={1}>קהילת בני היכלא חיפה</Title>
+      <Text>מערכת ניהול כספי הקהילה</Text>
+    </main>
   );
-}
-
-export default App;
+};
 
 
