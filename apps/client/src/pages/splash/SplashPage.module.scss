@@ -1,0 +1,49 @@
+@use '../../styles/variables' as variables;
+
+.container {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: variables.$color-background;
+  text-align: center;
+}
+
+.logo {
+  display: grid;
+  width: 120px;
+  height: 120px;
+  margin-bottom: 24px;
+  place-items: center;
+  border: 4px solid variables.$color-secondary;
+  border-radius: 50%;
+  background: variables.$color-primary;
+  color: variables.$color-surface;
+  font-size: 42px;
+  font-weight: 700;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.title {
+  margin-bottom: 8px !important;
+}
+
+.description {
+  color: variables.$color-text-secondary;
+  font-size: 18px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
