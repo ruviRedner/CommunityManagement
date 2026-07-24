@@ -1,0 +1,47 @@
+@use '../../styles/variables' as variables;
+
+.navigation {
+  position: fixed;
+  right: 50%;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  width: min(100%, variables.$mobile-max-width);
+  min-height: variables.$bottom-navigation-height;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid variables.$color-border;
+  background: variables.$color-surface;
+  transform: translateX(50%);
+}
+
+.item {
+  display: flex;
+  min-height: variables.$touch-target-size;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: variables.$color-text-secondary;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.icon {
+  font-size: 21px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.active {
+  color: variables.$color-primary;
+}
+
+.active .icon {
+  transform: translateY(-2px);
+}

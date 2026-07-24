@@ -1,0 +1,34 @@
+@use '../../styles/variables' as variables;
+
+.layout {
+  min-height: 100dvh;
+  background: variables.$color-background;
+}
+
+.header {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  padding:
+    calc(12px + env(safe-area-inset-top))
+    variables.$mobile-page-padding
+    12px;
+  background: variables.$color-primary;
+  color: variables.$color-surface;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.content {
+  padding:
+    20px
+    variables.$mobile-page-padding
+    calc(
+      variables.$bottom-navigation-height +
+      20px +
+      env(safe-area-inset-bottom)
+    );
+}

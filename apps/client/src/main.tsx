@@ -1,9 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { App } from './app/App';
+
 import { AppProviders } from './providers/AppProviders';
 import './styles/_global.scss';
+import { App } from './app/App';
 
 const rootElement = document.getElementById('root');
 

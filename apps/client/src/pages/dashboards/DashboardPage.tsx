@@ -6,9 +6,9 @@ const { Title, Text } = Typography;
 
 export const DashboardPage = () => {
   return (
-    <main className={styles.container}>
-      <Title level={1}>לוח בקרה</Title>
+    <section className={styles.container}>
+      <Title level={2}>לוח בקרה</Title>
       <Text>ברוך הבא למערכת ניהול הקהילה</Text>
-    </main>
+    </section>
   );
 };
