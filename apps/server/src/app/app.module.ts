@@ -3,7 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { MembersModule } from './modules/members.module';
+import { MembersModule } from './modules/members/members.module';
 
 @Module({
   imports: [
