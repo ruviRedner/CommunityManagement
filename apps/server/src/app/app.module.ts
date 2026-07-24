@@ -4,6 +4,8 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { MembersModule } from './modules/members/members.module';
+import { ChargesModule } from './modules/charges/charges.module';
+import { ChargesService } from './modules/charges/charges.service';
 
 @Module({
   imports: [
@@ -18,8 +20,9 @@ import { MembersModule } from './modules/members/members.module';
       }),
     }),
     MembersModule,
+    ChargesModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, ChargesService],
 })
 export class AppModule {}
