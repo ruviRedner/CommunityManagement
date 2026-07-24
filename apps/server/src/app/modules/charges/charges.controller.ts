@@ -1,4 +1,28 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
+import {
+  ApiCreatedResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 
+import { CreateChargeDto } from './dto/create-charge.dto';
+import { ChargesService } from './charges.service';
+import { Charge } from './schemas/charge.schema';
+
+@ApiTags('Charges')
 @Controller('charges')
-export class ChargesController {}
+export class ChargesController {
+  constructor(private readonly chargesService: ChargesService) {}
+
+  @Post()
+  @ApiOperation({
+    summary: 'Create a new charge',
+  })
+  @ApiCreatedResponse({
+    description: 'The charge was created successfully',
+    type: Charge,
+  })
+  create(@Body() createChargeDto: CreateChargeDto) {
+    return this.chargesService.create(createChargeDto);
+  }
+}

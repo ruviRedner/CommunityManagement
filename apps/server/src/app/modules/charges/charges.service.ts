@@ -1,4 +1,37 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+
+import { CreateChargeDto } from './dto/create-charge.dto';
+import { Charge, ChargeDocument } from './schemas/charge.schema';
+import {
+  Member,
+  MemberDocument,
+} from '../members/schemas/member.schema';
 
 @Injectable()
-export class ChargesService {}
+export class ChargesService {
+  constructor(
+    @InjectModel(Charge.name)
+    private readonly chargeModel: Model<ChargeDocument>,
+    @InjectModel(Member.name)
+    private readonly memberModel: Model<MemberDocument>,
+  ) {}
+
+  async create(createChargeDto: CreateChargeDto): Promise<ChargeDocument> {
+    const memberExists = await this.memberModel.exists({
+      _id: createChargeDto.memberId,
+    });
+
+    if (!memberExists) {
+      throw new NotFoundException('Member not found');
+    }
+
+    const charge = new this.chargeModel({
+      ...createChargeDto,
+      memberId: new Types.ObjectId(createChargeDto.memberId),
+    });
+
+    return charge.save();
+  }
+}
