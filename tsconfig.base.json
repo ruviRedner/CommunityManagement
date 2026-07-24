@@ -15,7 +15,7 @@
     "skipDefaultLibCheck": true,
     "strict": false,
     "paths": {
-      "@community-management/shared-types": ["./shared-types/src/index.ts"]
+      "@community-management/shared-types": ["./libs/shared-types/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
