@@ -1,0 +1,55 @@
+@use '../../styles/variables' as variables;
+
+.card {
+  display: flex;
+  min-height: 104px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  background: variables.$color-surface;
+  box-shadow: variables.$shadow-card;
+}
+
+.avatar {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(18 59 102 / 10%);
+  color: variables.$color-primary;
+  font-size: 22px;
+}
+
+.details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: variables.$color-text-secondary;
+  direction: ltr;
+  font-size: 13px;
+  justify-content: flex-end;
+}
+
+.debt {
+  color: variables.$color-text-secondary;
+  font-size: 13px;
+}
