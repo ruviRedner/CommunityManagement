@@ -1,0 +1,7 @@
+@use '../../styles/variables' as variables;
+
+.container {
+  min-height: 100vh;
+  padding: 32px;
+  background: variables.$color-background;
+}
