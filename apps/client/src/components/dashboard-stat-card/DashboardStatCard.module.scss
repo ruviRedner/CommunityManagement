@@ -1,0 +1,42 @@
+@use '../../styles/variables' as variables;
+
+.card {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  background: variables.$color-surface;
+  box-shadow: variables.$shadow-card;
+}
+
+.icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 14px;
+  background: rgb(18 59 102 / 10%);
+  color: variables.$color-primary;
+  font-size: 23px;
+}
+
+.content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  color: variables.$color-text-secondary;
+  font-size: 14px;
+}
+
+.value {
+  color: variables.$color-text;
+  font-size: 22px;
+}
