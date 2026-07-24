@@ -1,10 +1,9 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Get } from '@nestjs/common';
 import {
   ApiCreatedResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-
 import { CreateMemberDto } from './dto/create-member.dto';
 import { MembersService } from './members.service';
 import { Member } from './schemas/member.schema';
@@ -25,4 +24,12 @@ export class MembersController {
   create(@Body() createMemberDto: CreateMemberDto) {
     return this.membersService.create(createMemberDto);
   }
+
+  @Get()
+@ApiOperation({
+  summary: 'Get all community members',
+})
+findAll() {
+  return this.membersService.findAll();
+}
 }

@@ -17,4 +17,11 @@ export class MembersService {
 
     return member.save();
   }
+
+   async findAll(): Promise<MemberDocument[]> {
+    return this.memberModel
+      .find()
+      .sort({ createdAt: -1 })
+      .exec();
+  }
 }
