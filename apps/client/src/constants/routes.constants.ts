@@ -1,4 +1,3 @@
 export const APP_ROUTES = {
-  splash: '/',
-  dashboard: '/dashboard',
+  dashboard: '/',
 } as const;
