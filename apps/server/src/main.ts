@@ -1,21 +1,55 @@
-/**
- * This is not a production server yet!
- * This is only a minimal backend to get started.
- */
-
-import { Logger } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import compression from 'compression';
+import helmet from 'helmet';
+
 import { AppModule } from './app/app.module';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
-  const port = process.env.PORT || 3000;
-  await app.listen(port);
-  Logger.log(
-    `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`,
-  );
-}
+const API_PREFIX = 'api';
+const SWAGGER_PATH = 'api/docs';
+const DEFAULT_PORT = 3000;
 
-bootstrap();
+const bootstrap = async (): Promise<void> => {
+  const app = await NestFactory.create(AppModule);
+
+  app.use(helmet());
+  app.use(compression());
+
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
+
+  app.setGlobalPrefix(API_PREFIX);
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Community Management API')
+    .setDescription('API for managing community finances')
+    .setVersion('1.0')
+    .build();
+
+  const swaggerDocument = SwaggerModule.createDocument(
+    app,
+    swaggerConfig,
+  );
+
+  SwaggerModule.setup(SWAGGER_PATH, app, swaggerDocument);
+
+  const port = Number(process.env.PORT) || DEFAULT_PORT;
+
+  await app.listen(port);
+
+  console.log(`Server running on http://localhost:${port}/${API_PREFIX}`);
+  console.log(`Swagger available on http://localhost:${port}/${SWAGGER_PATH}`);
+};
+
+void bootstrap();
