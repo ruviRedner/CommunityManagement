@@ -1,0 +1,45 @@
+@use '../../styles/variables' as variables;
+
+.item {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  background: variables.$color-surface;
+  box-shadow: variables.$shadow-card;
+}
+
+.icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(18 59 102 / 10%);
+  color: variables.$color-primary;
+  font-size: 20px;
+}
+
+.content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  font-size: 15px;
+}
+
+.description,
+.date {
+  color: variables.$color-text-secondary;
+  font-size: 13px;
+}
+
+.date {
+  margin-top: 4px;
+}
