@@ -1,0 +1,9 @@
+export interface Member {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
