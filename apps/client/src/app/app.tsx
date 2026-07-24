@@ -1,5 +1,7 @@
-import { SplashPage } from '../pages/splash/SplashPage';
+import { RouterProvider } from 'react-router-dom';
+
+import { appRouter } from '../routes/app-router';
 
 export const App = () => {
-  return <SplashPage />;
+  return <RouterProvider router={appRouter} />;
 };
