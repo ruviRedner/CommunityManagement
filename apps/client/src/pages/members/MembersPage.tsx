@@ -1,13 +1,15 @@
 import { PlusOutlined } from '@ant-design/icons';
-import { Button, Typography } from 'antd';
+import { Alert, Button, Empty, Spin, Typography } from 'antd';
 
 import { MemberCard } from '../../components/member-card/MemberCard';
-import { MEMBERS } from './members.data';
+import { useMembers } from '../../hooks/use-members';
 import styles from './MembersPage.module.scss';
 
 const { Title, Text } = Typography;
 
 export const MembersPage = () => {
+  const { data: members = [], isLoading, isError } = useMembers();
+
   return (
     <section className={styles.container}>
       <div className={styles.header}>
@@ -16,7 +18,7 @@ export const MembersPage = () => {
             חברי הקהילה
           </Title>
 
-          <Text type="secondary">{MEMBERS.length} חברים רשומים</Text>
+          <Text type="secondary">{members.length} חברים רשומים</Text>
         </div>
 
         <Button
@@ -28,16 +30,32 @@ export const MembersPage = () => {
         />
       </div>
 
-      <div className={styles.list}>
-        {MEMBERS.map((member) => (
-          <MemberCard
-            fullName={member.fullName}
-            key={member.id}
-            openDebt={member.openDebt}
-            phone={member.phone}
-          />
-        ))}
-      </div>
+      {isLoading && <Spin size="large" />}
+
+      {isError && (
+        <Alert
+          message="לא ניתן לטעון את חברי הקהילה"
+          type="error"
+          showIcon
+        />
+      )}
+
+      {!isLoading && !isError && members.length === 0 && (
+        <Empty description="עדיין לא נוספו חברים" />
+      )}
+
+      {!isLoading && !isError && members.length > 0 && (
+        <div className={styles.list}>
+          {members.map((member) => (
+            <MemberCard
+              fullName={`${member.firstName} ${member.lastName}`}
+              key={member._id}
+              openDebt="₪0"
+              phone={member.phone}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 };
