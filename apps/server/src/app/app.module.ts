@@ -3,19 +3,22 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { MembersModule } from './modules/members.module';
 
 @Module({
-  imports:  [
+  imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: 'apps/server/.env',
     }),
-  MongooseModule.forRootAsync({
+    MongooseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         uri: configService.getOrThrow<string>('MONGODB_URI'),
       }),
-    }),],
+    }),
+    MembersModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
