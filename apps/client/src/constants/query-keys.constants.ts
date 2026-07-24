@@ -1,3 +1,5 @@
 export const QUERY_KEYS = {
-  members: ['members'],
+  members: {
+    all: ['members'],
+  },
 } as const;

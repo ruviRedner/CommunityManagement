@@ -7,3 +7,10 @@ export interface Member {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface CreateMemberInput {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  notes?: string;
+}

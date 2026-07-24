@@ -1,14 +1,22 @@
+import { useState } from 'react';
 import { PlusOutlined } from '@ant-design/icons';
 import { Alert, Button, Empty, Spin, Typography } from 'antd';
 
 import { MemberCard } from '../../components/member-card/MemberCard';
+import { MemberFormDrawer } from '../../components/member-form-drawer/MemberFormDrawer';
 import { useMembers } from '../../hooks/use-members';
 import styles from './MembersPage.module.scss';
 
 const { Title, Text } = Typography;
 
 export const MembersPage = () => {
-  const { data: members = [], isLoading, isError } = useMembers();
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const {
+    data: members = [],
+    isLoading,
+    isError,
+  } = useMembers();
 
   return (
     <section className={styles.container}>
@@ -18,7 +26,9 @@ export const MembersPage = () => {
             חברי הקהילה
           </Title>
 
-          <Text type="secondary">{members.length} חברים רשומים</Text>
+          <Text type="secondary">
+            {members.length} חברים רשומים
+          </Text>
         </div>
 
         <Button
@@ -27,6 +37,7 @@ export const MembersPage = () => {
           shape="circle"
           size="large"
           type="primary"
+          onClick={() => setIsDrawerOpen(true)}
         />
       </div>
 
@@ -35,8 +46,8 @@ export const MembersPage = () => {
       {isError && (
         <Alert
           message="לא ניתן לטעון את חברי הקהילה"
-          type="error"
           showIcon
+          type="error"
         />
       )}
 
@@ -56,6 +67,11 @@ export const MembersPage = () => {
           ))}
         </div>
       )}
+
+      <MemberFormDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+      />
     </section>
   );
 };
