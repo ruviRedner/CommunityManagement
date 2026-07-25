@@ -6,6 +6,7 @@ import { ChargesPage } from '../pages/charges/ChargesPage';
 import { DashboardPage } from '../pages/dashboards/DashboardPage';
 import { HistoryPage } from '../pages/history/HistoryPage';
 import { MembersPage } from '../pages/members/MembersPage';
+import { ExpensesPage } from '../pages/expenses/ExpensesPage';
 
 export const appRouter = createBrowserRouter([
   {
@@ -27,6 +28,10 @@ export const appRouter = createBrowserRouter([
         path: APP_ROUTES.history,
         element: <HistoryPage />,
       },
+      {
+  path: APP_ROUTES.expenses,
+  element: <ExpensesPage />,
+},
     ],
   },
   {

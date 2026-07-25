@@ -2,12 +2,14 @@ export const QUERY_KEYS = {
   members: {
     all: ['members'],
   },
-    charges: {
+  charges: {
     all: ['charges'],
-    },
-
-     guests: {
+  },
+  guests: {
     all: ['guests'],
     recent: ['guests', 'recent'],
+  },
+  expenses: {
+    all: ['expenses'],
   },
 } as const;

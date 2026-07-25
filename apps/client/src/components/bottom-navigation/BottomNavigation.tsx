@@ -8,7 +8,7 @@ import { NavLink } from 'react-router-dom';
 
 import { APP_ROUTES } from '../../constants/routes.constants';
 import styles from './BottomNavigation.module.scss';
-
+import { DollarOutlined } from '@ant-design/icons';
 const NAVIGATION_ITEMS = [
   {
     label: 'בית',
@@ -26,6 +26,12 @@ const NAVIGATION_ITEMS = [
     label: 'חיובים',
     path: APP_ROUTES.charges,
     icon: <WalletOutlined />,
+    end: false,
+  },
+  {
+    label: 'הוצאות',
+    path: APP_ROUTES.expenses,
+    icon: <DollarOutlined />,
     end: false,
   },
   {
