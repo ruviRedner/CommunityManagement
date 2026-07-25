@@ -76,13 +76,14 @@ export class ChargesService {
   return charge.save();
 }
 
-  async findAll() {
+ async findAll(): Promise<ChargeDocument[]> {
   return this.chargeModel
     .find()
     .populate('memberId', 'firstName lastName phone')
+    .populate('guestId', 'fullName phone note')
     .sort({ createdAt: -1 })
     .exec();
-    }
+}
 
    async markAsPaid(chargeId: string): Promise<ChargeDocument> {
   const charge = await this.chargeModel

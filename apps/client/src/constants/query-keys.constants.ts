@@ -4,5 +4,10 @@ export const QUERY_KEYS = {
   },
     charges: {
     all: ['charges'],
-    }
+    },
+
+     guests: {
+    all: ['guests'],
+    recent: ['guests', 'recent'],
+  },
 } as const;

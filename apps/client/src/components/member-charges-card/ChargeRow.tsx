@@ -1,0 +1,49 @@
+import type { Charge } from '@community-management/shared-types';
+import { Button, Tag } from 'antd';
+
+import styles from './MemberChargesCard.module.scss';
+
+interface ChargeRowProps {
+  charge: Charge;
+  isPaying: boolean;
+  onPay: (chargeId: string) => void;
+}
+
+export const ChargeRow = ({
+  charge,
+  isPaying,
+  onPay,
+}: ChargeRowProps) => {
+  const isPaid = charge.status === 'paid';
+
+  return (
+    <div className={styles.charge}>
+      <div className={styles.chargeDetails}>
+        <strong>{charge.description}</strong>
+
+        <span>
+          {new Date(charge.createdAt).toLocaleDateString('he-IL')}
+        </span>
+      </div>
+
+      <div className={styles.chargeActions}>
+        <strong>₪{charge.amount}</strong>
+
+        <Tag color={isPaid ? 'success' : 'warning'}>
+          {isPaid ? 'שולם' : 'פתוח'}
+        </Tag>
+
+        {!isPaid && (
+          <Button
+            loading={isPaying}
+            size="small"
+            type="primary"
+            onClick={() => onPay(charge._id)}
+          >
+            סמן כשולם
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+};

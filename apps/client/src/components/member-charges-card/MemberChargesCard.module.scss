@@ -1,24 +1,42 @@
 @use '../../styles/variables' as variables;
 
-.collapse {
+.collapse,
+.singleCard {
   overflow: hidden;
   border: 1px solid variables.$color-border;
   border-radius: variables.$border-radius-lg;
   background: variables.$color-surface;
+  box-shadow: variables.$shadow-card;
+}
+
+.singleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
 }
 
 .header {
   display: flex;
   width: 100%;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
 
-.header > div {
+.identity,
+.summary,
+.chargeDetails,
+.chargeActions {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .name {
@@ -26,13 +44,15 @@
 }
 
 .phone,
+.note,
 .summary span,
 .charge span {
   color: variables.$color-text-secondary;
   font-size: 12px;
 }
 
-.summary {
+.summary,
+.chargeActions {
   align-items: flex-end;
 }
 
@@ -44,29 +64,19 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .charge {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 12px;
+  padding-bottom: 14px;
   border-bottom: 1px solid variables.$color-border;
 }
 
 .charge:last-child {
   padding-bottom: 0;
   border-bottom: 0;
-}
-
-.charge > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.amount {
-  align-items: flex-end;
 }

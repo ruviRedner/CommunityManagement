@@ -1,80 +1,77 @@
 import { DownOutlined } from '@ant-design/icons';
-import { Collapse, Tag, message, Button } from 'antd';
-
-import type { Charge } from '@community-management/shared-types';
+import type {
+  Charge,
+  PayerType,
+} from '@community-management/shared-types';
+import { Collapse, message, Tag } from 'antd';
 
 import { usePayCharge } from '../../hooks/use-pay-charge';
+import { ChargeRow } from './ChargeRow';
 import styles from './MemberChargesCard.module.scss';
 
 interface MemberChargesCardProps {
-  memberName: string;
+  payerName: string;
+  payerType: PayerType;
   phone: string;
+  note?: string;
   charges: Charge[];
   totalPendingAmount: number;
 }
 
 export const MemberChargesCard = ({
-  memberName,
+  payerName,
+  payerType,
   phone,
+  note,
   charges,
   totalPendingAmount,
 }: MemberChargesCardProps) => {
+  const { mutateAsync, isPending } = usePayCharge();
+  const hasMultipleCharges = charges.length > 1;
 
-  const { mutateAsync: payCharge, isPending } = usePayCharge();
+  const handlePay = async (chargeId: string) => {
+    await mutateAsync(chargeId);
+    message.success('החיוב סומן כשולם');
+  };
 
-const handlePayCharge = async (chargeId: string) => {
-  await payCharge(chargeId);
-  message.success('החיוב סומן כשולם');
-};
-  const items = [
-    {
-      key: 'charges',
-      label: (
-        <div className={styles.header}>
-          <div>
-            <strong className={styles.name}>{memberName}</strong>
-            <span className={styles.phone}>{phone}</span>
-          </div>
+  const header = (
+    <div className={styles.header}>
+      <div className={styles.identity}>
+        <div className={styles.nameRow}>
+          <strong className={styles.name}>{payerName}</strong>
 
-          <div className={styles.summary}>
-            <strong>₪{totalPendingAmount}</strong>
-            <span>{charges.length} חיובים</span>
-          </div>
+          {payerType === 'guest' && <Tag color="blue">אורח</Tag>}
         </div>
-      ),
-      children: (
-        <div className={styles.list}>
-          {charges.map((charge) => (
-            <div className={styles.charge} key={charge._id}>
-              <div>
-                <strong>{charge.description}</strong>
-                <span>
-                  {new Date(charge.createdAt).toLocaleDateString('he-IL')}
-                </span>
-              </div>
 
-              <div className={styles.amount}>
-                <strong>₪{charge.amount}</strong>
-                <Tag color={charge.status === 'paid' ? 'success' : 'warning'}>
-                  {charge.status === 'paid' ? 'שולם' : 'ממתין לתשלום'}
-                </Tag>
-                {charge.status === 'pending' && (
-  <Button
-    loading={isPending}
-    size="small"
-    type="primary"
-    onClick={() => handlePayCharge(charge._id)}
-  >
-    סמן כשולם
-  </Button>
-)}
-              </div>
-            </div>
-          ))}
-        </div>
-      ),
-    },
-  ];
+        <span className={styles.phone}>{phone}</span>
+        {note && <span className={styles.note}>{note}</span>}
+      </div>
+
+      <div className={styles.summary}>
+        <strong>₪{totalPendingAmount}</strong>
+
+        <span>
+          {hasMultipleCharges
+            ? `${charges.length} חיובים — לחץ להצגה`
+            : 'חיוב אחד'}
+        </span>
+      </div>
+    </div>
+  );
+
+  if (!hasMultipleCharges) {
+    return (
+      <article className={styles.singleCard}>
+        {header}
+
+        <ChargeRow
+          charge={charges[0]}
+          isPaying={isPending}
+          onPay={handlePay}
+        />
+      </article>
+    );
+  }
 
   return (
     <Collapse
@@ -82,7 +79,24 @@ const handlePayCharge = async (chargeId: string) => {
       expandIcon={({ isActive }) => (
         <DownOutlined rotate={isActive ? 180 : 0} />
       )}
-      items={items}
+      items={[
+        {
+          key: 'charges',
+          label: header,
+          children: (
+            <div className={styles.list}>
+              {charges.map((charge) => (
+                <ChargeRow
+                  charge={charge}
+                  isPaying={isPending}
+                  key={charge._id}
+                  onPay={handlePay}
+                />
+              ))}
+            </div>
+          ),
+        },
+      ]}
     />
   );
 };

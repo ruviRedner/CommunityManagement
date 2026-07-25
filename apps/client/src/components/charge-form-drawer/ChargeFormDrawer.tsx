@@ -1,8 +1,20 @@
-import type { CreateChargeInput } from '@community-management/shared-types';
-import { Button, Drawer, Form, Input, InputNumber, Select, message } from 'antd';
+import { Button, Drawer, Form, Input, InputNumber, message } from 'antd';
 
+import type {
+  CreateChargeInput,
+  CreateGuestInput,
+} from '@community-management/shared-types';
+
+import {
+  CHARGE_PAYER_OPTION,
+  type ChargePayerOption,
+} from '../../constants/charge-form.constants';
 import { useCreateCharge } from '../../hooks/use-create-charge';
+import { useCreateGuest } from '../../hooks/use-create-guest';
 import { useMembers } from '../../hooks/use-members';
+import { useRecentGuests } from '../../hooks/use-recent-guests';
+import { PayerFields } from './PayerFields';
+import type { ChargeFormValues } from './charge-form.types';
 import styles from './ChargeFormDrawer.module.scss';
 
 interface ChargeFormDrawerProps {
@@ -14,22 +26,76 @@ export const ChargeFormDrawer = ({
   isOpen,
   onClose,
 }: ChargeFormDrawerProps) => {
-  const [form] = Form.useForm<CreateChargeInput>();
+  const [form] = Form.useForm<ChargeFormValues>();
+
+  const payerOption =
+    Form.useWatch<ChargePayerOption>('payerOption', form) ??
+    CHARGE_PAYER_OPTION.member;
+
   const { data: members = [], isLoading: areMembersLoading } = useMembers();
-  const { mutateAsync, isPending } = useCreateCharge();
+  const { data: guests = [], isLoading: areGuestsLoading } =
+    useRecentGuests();
 
-  const handleSubmit = async (values: CreateChargeInput) => {
-    await mutateAsync(values);
+  const { mutateAsync: createGuest, isPending: isCreatingGuest } =
+    useCreateGuest();
 
-    message.success('החיוב נוסף בהצלחה');
+  const { mutateAsync: createCharge, isPending: isCreatingCharge } =
+    useCreateCharge();
+
+  const handleClose = () => {
     form.resetFields();
     onClose();
+  };
+
+  const handleSubmit = async (values: ChargeFormValues) => {
+    let chargeInput: CreateChargeInput;
+
+    if (values.payerOption === CHARGE_PAYER_OPTION.member) {
+      chargeInput = {
+        payerType: 'member',
+        memberId: values.memberId,
+        amount: values.amount,
+        description: values.description,
+      };
+    } else {
+      let guestId = values.guestId;
+
+      if (values.payerOption === CHARGE_PAYER_OPTION.newGuest) {
+        const guestInput: CreateGuestInput = {
+          fullName: values.guestName!,
+          phone: values.guestPhone!,
+          note: values.guestNote!,
+        };
+
+        const createdGuest = await createGuest(guestInput);
+        guestId = createdGuest._id;
+      }
+
+      chargeInput = {
+        payerType: 'guest',
+        guestId,
+        amount: values.amount,
+        description: values.description,
+      };
+    }
+
+    await createCharge(chargeInput);
+
+    message.success('החיוב נוסף בהצלחה');
+    handleClose();
   };
 
   const memberOptions = members.map((member) => ({
     label: `${member.firstName} ${member.lastName}`,
     value: member._id,
   }));
+
+  const guestOptions = guests.map((guest) => ({
+    label: `${guest.fullName} — ${guest.phone}`,
+    value: guest._id,
+  }));
+
+  const isSubmitting = isCreatingGuest || isCreatingCharge;
 
   return (
     <Drawer
@@ -39,23 +105,23 @@ export const ChargeFormDrawer = ({
       open={isOpen}
       placement="bottom"
       title="הוספת חיוב חדש"
-      onClose={onClose}
+      onClose={handleClose}
     >
-      <Form form={form} layout="vertical" onFinish={handleSubmit}>
-        <Form.Item
-          label="חבר קהילה"
-          name="memberId"
-          rules={[{ required: true, message: 'יש לבחור חבר' }]}
-        >
-          <Select
-            loading={areMembersLoading}
-            options={memberOptions}
-            placeholder="בחר חבר"
-             showSearch={{
-    optionFilterProp: 'label',
-  }}
-          />
-        </Form.Item>
+      <Form
+        form={form}
+        initialValues={{
+          payerOption: CHARGE_PAYER_OPTION.member,
+        }}
+        layout="vertical"
+        onFinish={handleSubmit}
+      >
+        <PayerFields
+          areGuestsLoading={areGuestsLoading}
+          areMembersLoading={areMembersLoading}
+          guestOptions={guestOptions}
+          memberOptions={memberOptions}
+          payerOption={payerOption}
+        />
 
         <Form.Item
           label="סכום"
@@ -64,9 +130,9 @@ export const ChargeFormDrawer = ({
         >
           <InputNumber
             className={styles.fullWidth}
+            inputMode="decimal"
             min={1}
             prefix="₪"
-            inputMode="decimal"
           />
         </Form.Item>
 
@@ -81,7 +147,7 @@ export const ChargeFormDrawer = ({
         <Button
           block
           htmlType="submit"
-          loading={isPending}
+          loading={isSubmitting}
           size="large"
           type="primary"
         >

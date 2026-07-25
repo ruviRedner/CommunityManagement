@@ -7,7 +7,7 @@ import { useCharges } from '../../hooks/use-charges';
 import styles from './ChargesPage.module.scss';
 
 import { MemberChargesCard } from '../../components/member-charges-card/member-charges-card';
-import { groupChargesByMember } from '../../utils/group-charges-by-member';
+import { groupChargesByPayer } from '../../utils/group-charges-by-payer';
 const { Title, Text } = Typography;
 
 export const ChargesPage = () => {
@@ -19,7 +19,7 @@ export const ChargesPage = () => {
     isError,
   } = useCharges();
   
-  const chargeGroups = groupChargesByMember(charges);
+  const chargeGroups = groupChargesByPayer(charges);
 
   return (
     <section className={styles.container}>
@@ -59,14 +59,16 @@ export const ChargesPage = () => {
       {!isLoading && !isError && chargeGroups.length > 0 && (
   <div className={styles.list}>
     {chargeGroups.map((group) => (
-      <MemberChargesCard
-        charges={group.charges}
-        key={group.memberId}
-        memberName={group.memberName}
-        phone={group.phone}
-        totalPendingAmount={group.totalPendingAmount}
-      />
-    ))}
+  <MemberChargesCard
+    charges={group.charges}
+    key={`${group.payerType}-${group.payerId}`}
+    note={group.note}
+    payerName={group.payerName}
+    payerType={group.payerType}
+    phone={group.phone}
+    totalPendingAmount={group.totalPendingAmount}
+  />
+))}
   </div>
 )}
 
