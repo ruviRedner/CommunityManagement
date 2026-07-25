@@ -9,9 +9,14 @@ export const useCreateCharge = () => {
   return useMutation({
     mutationFn: createCharge,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.charges.all,
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: QUERY_KEYS.charges.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: QUERY_KEYS.dashboard.summary,
+        }),
+      ]);
     },
   });
 };

@@ -9,9 +9,14 @@ export const useCreateExpense = () => {
   return useMutation({
     mutationFn: createExpense,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.expenses.all,
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: QUERY_KEYS.expenses.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: QUERY_KEYS.dashboard.summary,
+        }),
+      ]);
     },
   });
 };
