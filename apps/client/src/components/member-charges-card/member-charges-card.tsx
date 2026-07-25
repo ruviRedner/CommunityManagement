@@ -1,8 +1,9 @@
 import { DownOutlined } from '@ant-design/icons';
-import { Collapse, Tag } from 'antd';
+import { Collapse, Tag, message, Button } from 'antd';
 
 import type { Charge } from '@community-management/shared-types';
 
+import { usePayCharge } from '../../hooks/use-pay-charge';
 import styles from './MemberChargesCard.module.scss';
 
 interface MemberChargesCardProps {
@@ -18,6 +19,13 @@ export const MemberChargesCard = ({
   charges,
   totalPendingAmount,
 }: MemberChargesCardProps) => {
+
+  const { mutateAsync: payCharge, isPending } = usePayCharge();
+
+const handlePayCharge = async (chargeId: string) => {
+  await payCharge(chargeId);
+  message.success('החיוב סומן כשולם');
+};
   const items = [
     {
       key: 'charges',
@@ -50,6 +58,16 @@ export const MemberChargesCard = ({
                 <Tag color={charge.status === 'paid' ? 'success' : 'warning'}>
                   {charge.status === 'paid' ? 'שולם' : 'ממתין לתשלום'}
                 </Tag>
+                {charge.status === 'pending' && (
+  <Button
+    loading={isPending}
+    size="small"
+    type="primary"
+    onClick={() => handlePayCharge(charge._id)}
+  >
+    סמן כשולם
+  </Button>
+)}
               </div>
             </div>
           ))}

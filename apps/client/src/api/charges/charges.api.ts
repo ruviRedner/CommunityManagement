@@ -23,3 +23,13 @@ export const createCharge = async (
 
   return response.data;
 };
+
+export const payCharge = async (
+  chargeId: string,
+): Promise<Charge> => {
+  const response = await axiosInstance.patch<Charge>(
+    `${CHARGES_ENDPOINT}/${chargeId}/pay`,
+  );
+
+  return response.data;
+};
