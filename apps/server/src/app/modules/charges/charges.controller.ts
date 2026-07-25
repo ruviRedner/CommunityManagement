@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import {
   ApiCreatedResponse,
   ApiOperation,
@@ -25,4 +25,12 @@ export class ChargesController {
   create(@Body() createChargeDto: CreateChargeDto) {
     return this.chargesService.create(createChargeDto);
   }
+
+@Get()
+@ApiOperation({
+  summary: 'Get all charges',
+})
+findAll() {
+  return this.chargesService.findAll();
+}
 }

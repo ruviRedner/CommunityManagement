@@ -34,4 +34,12 @@ export class ChargesService {
 
     return charge.save();
   }
+
+  async findAll() {
+  return this.chargeModel
+    .find()
+    .populate('memberId', 'firstName lastName phone')
+    .sort({ createdAt: -1 })
+    .exec();
+}
 }
