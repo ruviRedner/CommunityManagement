@@ -3,11 +3,12 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
 import { CreateChargeDto } from './dto/create-charge.dto';
-import { Charge, ChargeDocument } from './schemas/charge.schema';
+import { Charge, ChargeDocument, PAYER_TYPE } from './schemas/charge.schema';
 import {
   Member,
   MemberDocument,
 } from '../members/schemas/member.schema';
+import { Guest, GuestDocument } from '../guests/schemas/guest.schema';
 
 @Injectable()
 export class ChargesService {
@@ -16,11 +17,23 @@ export class ChargesService {
     private readonly chargeModel: Model<ChargeDocument>,
     @InjectModel(Member.name)
     private readonly memberModel: Model<MemberDocument>,
+
+    @InjectModel(Guest.name)
+  private readonly guestModel: Model<GuestDocument>,
   ) {}
 
-  async create(createChargeDto: CreateChargeDto): Promise<ChargeDocument> {
+ async create(createChargeDto: CreateChargeDto): Promise<ChargeDocument> {
+  const {
+    payerType,
+    memberId,
+    guestId,
+    amount,
+    description,
+  } = createChargeDto;
+
+  if (payerType === PAYER_TYPE.member) {
     const memberExists = await this.memberModel.exists({
-      _id: createChargeDto.memberId,
+      _id: memberId,
     });
 
     if (!memberExists) {
@@ -28,12 +41,40 @@ export class ChargesService {
     }
 
     const charge = new this.chargeModel({
-      ...createChargeDto,
-      memberId: new Types.ObjectId(createChargeDto.memberId),
+      payerType,
+      memberId: new Types.ObjectId(memberId),
+      guestId: null,
+      amount,
+      description,
     });
 
     return charge.save();
   }
+
+  const guest = await this.guestModel.findByIdAndUpdate(
+    guestId,
+    {
+      lastUsedAt: new Date(),
+    },
+    {
+      returnDocument: 'after',
+    },
+  );
+
+  if (!guest) {
+    throw new NotFoundException('Guest not found');
+  }
+
+  const charge = new this.chargeModel({
+    payerType,
+    memberId: null,
+    guestId: new Types.ObjectId(guestId),
+    amount,
+    description,
+  });
+
+  return charge.save();
+}
 
   async findAll() {
   return this.chargeModel

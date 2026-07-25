@@ -5,6 +5,7 @@ import { Member, MemberSchema } from '../members/schemas/member.schema';
 import { ChargesController } from './charges.controller';
 import { ChargesService } from './charges.service';
 import { Charge, ChargeSchema } from './schemas/charge.schema';
+import { Guest, GuestSchema } from '../guests/schemas/guest.schema';
 
 @Module({
   imports: [
@@ -17,6 +18,10 @@ import { Charge, ChargeSchema } from './schemas/charge.schema';
         name: Member.name,
         schema: MemberSchema,
       },
+      {
+  name: Guest.name,
+  schema: GuestSchema,
+},
     ]),
   ],
   controllers: [ChargesController],
