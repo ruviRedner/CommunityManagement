@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import {
   ApiCreatedResponse,
   ApiOperation,
@@ -32,5 +32,13 @@ export class ChargesController {
 })
 findAll() {
   return this.chargesService.findAll();
+}
+
+@Patch(':id/pay')
+@ApiOperation({
+  summary: 'Mark charge as paid',
+})
+markAsPaid(@Param('id') chargeId: string) {
+  return this.chargesService.markAsPaid(chargeId);
 }
 }

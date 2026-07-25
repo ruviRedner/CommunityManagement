@@ -41,5 +41,27 @@ export class ChargesService {
     .populate('memberId', 'firstName lastName phone')
     .sort({ createdAt: -1 })
     .exec();
+    }
+
+   async markAsPaid(chargeId: string): Promise<ChargeDocument> {
+  const charge = await this.chargeModel
+    .findByIdAndUpdate(
+      chargeId,
+      {
+        status: 'paid',
+        paidAt: new Date(),
+      },
+      {
+        returnDocument: 'after',
+      },
+    )
+    .exec();
+
+  if (!charge) {
+    throw new NotFoundException('Charge not found');
+  }
+
+  return charge;
 }
+
 }
