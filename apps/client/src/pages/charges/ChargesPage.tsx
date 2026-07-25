@@ -1,13 +1,26 @@
+import { useState } from 'react';
 import { PlusOutlined } from '@ant-design/icons';
-import { Button, Typography } from 'antd';
+import { Alert, Button, Empty, Spin, Typography } from 'antd';
 
-import { ChargeCard } from '../../components/charge-card/ChargeCard';
-import { CHARGES } from './charges.data';
+import { ChargeFormDrawer } from '../../components/charge-form-drawer/ChargeFormDrawer';
+import { useCharges } from '../../hooks/use-charges';
 import styles from './ChargesPage.module.scss';
 
+import { MemberChargesCard } from '../../components/member-charges-card/member-charges-card';
+import { groupChargesByMember } from '../../utils/group-charges-by-member';
 const { Title, Text } = Typography;
 
 export const ChargesPage = () => {
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const {
+    data: charges = [],
+    isLoading,
+    isError,
+  } = useCharges();
+  
+  const chargeGroups = groupChargesByMember(charges);
+
   return (
     <section className={styles.container}>
       <div className={styles.header}>
@@ -25,14 +38,42 @@ export const ChargesPage = () => {
           shape="circle"
           size="large"
           type="primary"
+          onClick={() => setIsDrawerOpen(true)}
         />
       </div>
 
-      <div className={styles.list}>
-        {CHARGES.map((charge) => (
-          <ChargeCard key={charge.id} {...charge} />
-        ))}
-      </div>
+      {isLoading && <Spin size="large" />}
+
+      {isError && (
+        <Alert
+          title="לא ניתן לטעון את החיובים"
+          showIcon
+          type="error"
+        />
+      )}
+
+      {!isLoading && !isError && charges.length === 0 && (
+        <Empty description="עדיין לא נוספו חיובים" />
+      )}
+
+      {!isLoading && !isError && chargeGroups.length > 0 && (
+  <div className={styles.list}>
+    {chargeGroups.map((group) => (
+      <MemberChargesCard
+        charges={group.charges}
+        key={group.memberId}
+        memberName={group.memberName}
+        phone={group.phone}
+        totalPendingAmount={group.totalPendingAmount}
+      />
+    ))}
+  </div>
+)}
+
+      <ChargeFormDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+      />
     </section>
   );
 };
