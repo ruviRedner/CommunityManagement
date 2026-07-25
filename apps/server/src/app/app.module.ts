@@ -6,6 +6,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { MembersModule } from './modules/members/members.module';
 import { ChargesModule } from './modules/charges/charges.module';
 import { GuestsModule } from './modules/guests/guests.module';
+import { ExpensesModule } from './modules/expenses/expenses.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { GuestsModule } from './modules/guests/guests.module';
     MembersModule,
     ChargesModule,
     GuestsModule,
+    ExpensesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
