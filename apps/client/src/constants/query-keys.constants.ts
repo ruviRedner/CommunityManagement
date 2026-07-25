@@ -12,4 +12,7 @@ export const QUERY_KEYS = {
   expenses: {
     all: ['expenses'],
   },
+  dashboard: {
+    summary: ['dashboard', 'summary'],
+  },
 } as const;
