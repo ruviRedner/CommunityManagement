@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { createExpense } from '../api/expenses/expenses.api';
 import { QUERY_KEYS } from '../constants/query-keys.constants';
+import { invalidateQueryKeys } from '../utils/invalidate-query-keys';
 
 export const useCreateExpense = () => {
   const queryClient = useQueryClient();
@@ -9,14 +10,11 @@ export const useCreateExpense = () => {
   return useMutation({
     mutationFn: createExpense,
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: QUERY_KEYS.expenses.all,
-        }),
-        queryClient.invalidateQueries({
-          queryKey: QUERY_KEYS.dashboard.summary,
-        }),
-      ]);
-    },
+  await invalidateQueryKeys(queryClient, [
+    QUERY_KEYS.expenses.all,
+    QUERY_KEYS.dashboard.summary,
+    QUERY_KEYS.history.all,
+  ]);
+},
   });
 };
