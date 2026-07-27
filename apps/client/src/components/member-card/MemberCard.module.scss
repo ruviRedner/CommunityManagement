@@ -49,7 +49,16 @@
   justify-content: flex-end;
 }
 
-.debt {
-  color: variables.$color-text-secondary;
+.openDebt,
+.noDebt {
   font-size: 13px;
+  font-weight: 600;
+}
+
+.openDebt {
+  color: #d4380d;
+}
+
+.noDebt {
+  color: #389e0d;
 }
