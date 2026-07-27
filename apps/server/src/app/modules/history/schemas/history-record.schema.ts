@@ -1,9 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTypes } from 'mongoose';
 
-import type {
-  HistoryAction,
-  HistoryEntityType,
+import {
+  HISTORY_ACTION,
+  HISTORY_ENTITY_TYPE,
+  type HistoryAction,
+  type HistoryEntityType,
 } from '../constants/history.constants';
 
 export type HistoryRecordDocument = HydratedDocument<HistoryRecord>;
@@ -17,11 +19,13 @@ export type HistoryRecordDocument = HydratedDocument<HistoryRecord>;
   versionKey: false,
 })
 export class HistoryRecord {
-  @Prop({
-    required: true,
-    index: true,
-  })
-  action!: HistoryAction;
+ @Prop({
+  type: String,
+  enum: Object.values(HISTORY_ACTION),
+  required: true,
+  index: true,
+})
+action!: HistoryAction;
 
   @Prop({
     required: true,
@@ -38,10 +42,12 @@ export class HistoryRecord {
   description!: string;
 
   @Prop({
-    required: true,
-    index: true,
-  })
-  entityType!: HistoryEntityType;
+  type: String,
+  enum: Object.values(HISTORY_ENTITY_TYPE),
+  required: true,
+  index: true,
+})
+entityType!: HistoryEntityType;
 
   @Prop({
     required: true,

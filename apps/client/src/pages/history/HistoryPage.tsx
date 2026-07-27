@@ -1,12 +1,19 @@
-import { Typography } from 'antd';
+import { Alert, Empty, Spin, Typography } from 'antd';
 
 import { HistoryItem } from '../../components/history-item/HistoryItem';
-import { HISTORY_ITEMS } from './history.data';
+import { useHistory } from '../../hooks/use-history';
+import { getHistoryIcon } from './history-icons';
 import styles from './HistoryPage.module.scss';
 
 const { Title, Text } = Typography;
 
 export const HistoryPage = () => {
+  const {
+    data: history = [],
+    isLoading,
+    isError,
+  } = useHistory();
+
   return (
     <section className={styles.container}>
       <div>
@@ -17,11 +24,33 @@ export const HistoryPage = () => {
         <Text type="secondary">כל הפעולות שבוצעו במערכת</Text>
       </div>
 
-      <div className={styles.list}>
-        {HISTORY_ITEMS.map((item) => (
-          <HistoryItem key={item.id} {...item} />
-        ))}
-      </div>
+      {isLoading && <Spin size="large" />}
+
+      {isError && (
+        <Alert
+          message="לא ניתן לטעון את ההיסטוריה"
+          showIcon
+          type="error"
+        />
+      )}
+
+      {!isLoading && !isError && history.length === 0 && (
+        <Empty description="עדיין לא בוצעו פעולות" />
+      )}
+
+      {!isLoading && !isError && history.length > 0 && (
+        <div className={styles.list}>
+          {history.map((record) => (
+            <HistoryItem
+              date={new Date(record.createdAt).toLocaleString('he-IL')}
+              description={record.description}
+              icon={getHistoryIcon(record.action)}
+              key={record._id}
+              title={record.title}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 };
