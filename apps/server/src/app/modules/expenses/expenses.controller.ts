@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import {
   ApiCreatedResponse,
   ApiOkResponse,
@@ -38,4 +38,9 @@ export class ExpensesController {
   findAll() {
     return this.expensesService.findAll();
   }
+
+  @Delete(':id')
+remove(@Param('id') id: string) {
+  return this.expensesService.remove(id);
+}
 }

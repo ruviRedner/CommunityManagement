@@ -16,9 +16,13 @@ const { Title, Text } = Typography;
 export const DashboardPage = () => {
   const { data, isLoading, isError } = useDashboardSummary();
 
-  if (isLoading) {
-    return <Spin size="large" />;
-  }
+ if (isLoading) {
+  return (
+    <div className={styles.loader}>
+      <Spin size="large" />
+    </div>
+  );
+}
 
   if (isError || !data) {
     return (

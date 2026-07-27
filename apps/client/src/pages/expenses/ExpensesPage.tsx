@@ -5,6 +5,7 @@ import { Alert, Button, Empty, Spin, Typography } from 'antd';
 import { ExpenseFormDrawer } from '../../components/expense-form-drawer/ExpenseFormDrawer';
 import { useExpenses } from '../../hooks/use-expenses';
 import styles from './ExpensesPage.module.scss';
+import { ExpenseCard } from '../../components/expense-card/ExpenseCard';
 
 const { Title, Text } = Typography;
 
@@ -42,7 +43,7 @@ export const ExpensesPage = () => {
 
       {isError && (
         <Alert
-          message="לא ניתן לטעון את ההוצאות"
+          title="לא ניתן לטעון את ההוצאות"
           showIcon
           type="error"
         />
@@ -55,19 +56,10 @@ export const ExpensesPage = () => {
       {!isLoading && !isError && expenses.length > 0 && (
         <div className={styles.list}>
           {expenses.map((expense) => (
-            <article className={styles.card} key={expense._id}>
-              <div>
-                <strong>{expense.title}</strong>
-                <span>{expense.description}</span>
-                <time>
-                  {new Date(expense.expenseDate).toLocaleDateString('he-IL')}
-                </time>
-              </div>
-
-              <strong className={styles.amount}>
-                ₪{expense.amount}
-              </strong>
-            </article>
+             <ExpenseCard
+      expense={expense}
+      key={expense._id}
+    />
           ))}
         </div>
       )}

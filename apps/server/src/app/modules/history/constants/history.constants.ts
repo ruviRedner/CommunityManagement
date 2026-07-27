@@ -4,6 +4,7 @@ export const HISTORY_ACTION = {
   chargeCreated: 'charge_created',
   chargePaid: 'charge_paid',
   expenseCreated: 'expense_created',
+  expenseDeleted: 'expense_deleted',
 } as const;
 
 export type HistoryAction =
