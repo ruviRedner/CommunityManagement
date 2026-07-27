@@ -6,6 +6,8 @@ import { ChargesController } from './charges.controller';
 import { ChargesService } from './charges.service';
 import { Charge, ChargeSchema } from './schemas/charge.schema';
 import { Guest, GuestSchema } from '../guests/schemas/guest.schema';
+import { HistoryModule } from '../history/history.module';
+import { ChargeHistoryService } from './services/charge-history.service';
 
 @Module({
   imports: [
@@ -23,8 +25,9 @@ import { Guest, GuestSchema } from '../guests/schemas/guest.schema';
   schema: GuestSchema,
 },
     ]),
+    HistoryModule
   ],
   controllers: [ChargesController],
-  providers: [ChargesService],
+  providers: [ChargesService,ChargeHistoryService],
 })
 export class ChargesModule {}

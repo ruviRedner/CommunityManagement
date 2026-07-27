@@ -8,6 +8,7 @@ import { ChargesModule } from './modules/charges/charges.module';
 import { GuestsModule } from './modules/guests/guests.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { HistoryModule } from './modules/history/history.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     GuestsModule,
     ExpensesModule,
     DashboardModule,
+    HistoryModule,
   ],
   controllers: [AppController],
   providers: [AppService],

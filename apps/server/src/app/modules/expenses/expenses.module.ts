@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ExpensesController } from './expenses.controller';
 import { ExpensesService } from './expenses.service';
 import { Expense, ExpenseSchema } from './schemas/expense.schema';
+import { HistoryModule } from '../history/history.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { Expense, ExpenseSchema } from './schemas/expense.schema';
         schema: ExpenseSchema,
       },
     ]),
+    HistoryModule
   ],
   controllers: [ExpensesController],
   providers: [ExpensesService],
