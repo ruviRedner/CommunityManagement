@@ -1,5 +1,6 @@
 import {
   BankOutlined,
+  DollarOutlined,
   TeamOutlined,
   WalletOutlined,
   WarningOutlined,
@@ -22,7 +23,7 @@ export const DashboardPage = () => {
   if (isError || !data) {
     return (
       <Alert
-        message="לא ניתן לטעון את נתוני לוח הבקרה"
+        title="לא ניתן לטעון את נתוני לוח הבקרה"
         showIcon
         type="error"
       />
@@ -48,6 +49,12 @@ export const DashboardPage = () => {
       value: `₪${data.paidIncome}`,
       icon: <WalletOutlined />,
     },
+     {
+    key: 'expenses',
+    title: 'סה״כ הוצאות',
+    value: `₪${data.expenses.toLocaleString('he-IL')}`,
+    icon: <DollarOutlined />,
+  },
     {
       key: 'members',
       title: 'חברי קהילה',
@@ -67,15 +74,23 @@ export const DashboardPage = () => {
       </div>
 
       <div className={styles.grid}>
-        {stats.map((stat) => (
-          <DashboardStatCard
-            icon={stat.icon}
-            key={stat.key}
-            title={stat.title}
-            value={stat.value}
-          />
-        ))}
-      </div>
+  {stats.map((stat) => (
+    <div
+      className={
+        stat.key === 'members'
+          ? styles.fullWidthCard
+          : undefined
+      }
+      key={stat.key}
+    >
+      <DashboardStatCard
+        icon={stat.icon}
+        title={stat.title}
+        value={stat.value}
+      />
+    </div>
+  ))}
+</div>
     </section>
   );
 };

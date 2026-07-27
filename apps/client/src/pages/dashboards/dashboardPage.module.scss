@@ -16,12 +16,17 @@
 
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
+.fullWidthCard {
+  grid-column: 1 / -1;
+}
+
+
 @media (min-width: 390px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .grid > :last-child {
+    grid-column: 1 / -1;
   }
 }
