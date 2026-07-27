@@ -6,6 +6,9 @@ tmp
 out-tsc
 apps/server/.env
 apps/server/.env.*
+
+apps/client/.env
+apps/client/.env.*
 # dependencies
 node_modules
 
