@@ -8,6 +8,7 @@ import { Collapse, message, Tag } from 'antd';
 import { usePayCharge } from '../../hooks/use-pay-charge';
 import { ChargeRow } from './ChargeRow';
 import styles from './MemberChargesCard.module.scss';
+import { getApiErrorMessage } from '../../utils/get-api-error-message';
 
 interface MemberChargesCardProps {
   payerName: string;
@@ -29,10 +30,14 @@ export const MemberChargesCard = ({
   const { mutateAsync, isPending } = usePayCharge();
   const hasMultipleCharges = charges.length > 1;
 
-  const handlePay = async (chargeId: string) => {
+  const handlePay = async (chargeId: string): Promise<void> => {
+  try {
     await mutateAsync(chargeId);
     message.success('החיוב סומן כשולם');
-  };
+  } catch (error) {
+    message.error(getApiErrorMessage(error));
+  }
+};
 
   const header = (
     <div className={styles.header}>

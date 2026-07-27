@@ -3,6 +3,7 @@ import { Button, Drawer, Form, Input, message } from 'antd';
 
 import { useCreateMember } from '../../hooks/use-create-member';
 import styles from './MemberFormDrawer.module.scss';
+import { getApiErrorMessage } from '../../utils/get-api-error-message';
 
 interface MemberFormDrawerProps {
   isOpen: boolean;
@@ -16,13 +17,19 @@ export const MemberFormDrawer = ({
   const [form] = Form.useForm<CreateMemberInput>();
   const { mutateAsync, isPending } = useCreateMember();
 
-  const handleSubmit = async (values: CreateMemberInput) => {
+  const handleSubmit = async (
+  values: CreateMemberInput,
+): Promise<void> => {
+  try {
     await mutateAsync(values);
 
     message.success('החבר נוסף בהצלחה');
     form.resetFields();
     onClose();
-  };
+  } catch (error) {
+    message.error(getApiErrorMessage(error));
+  }
+};
 
   return (
     <Drawer

@@ -16,6 +16,7 @@ import { useRecentGuests } from '../../hooks/use-recent-guests';
 import { PayerFields } from './PayerFields';
 import type { ChargeFormValues } from './charge-form.types';
 import styles from './ChargeFormDrawer.module.scss';
+import { getApiErrorMessage } from '../../utils/get-api-error-message';
 
 interface ChargeFormDrawerProps {
   isOpen: boolean;
@@ -47,7 +48,10 @@ export const ChargeFormDrawer = ({
     onClose();
   };
 
-  const handleSubmit = async (values: ChargeFormValues) => {
+ const handleSubmit = async (
+  values: ChargeFormValues,
+): Promise<void> => {
+  try {
     let chargeInput: CreateChargeInput;
 
     if (values.payerOption === CHARGE_PAYER_OPTION.member) {
@@ -61,13 +65,12 @@ export const ChargeFormDrawer = ({
       let guestId = values.guestId;
 
       if (values.payerOption === CHARGE_PAYER_OPTION.newGuest) {
-        const guestInput: CreateGuestInput = {
+        const createdGuest = await createGuest({
           fullName: values.guestName!,
           phone: values.guestPhone!,
           note: values.guestNote!,
-        };
+        });
 
-        const createdGuest = await createGuest(guestInput);
         guestId = createdGuest._id;
       }
 
@@ -83,7 +86,10 @@ export const ChargeFormDrawer = ({
 
     message.success('החיוב נוסף בהצלחה');
     handleClose();
-  };
+  } catch (error) {
+    message.error(getApiErrorMessage(error));
+  }
+};
 
   const memberOptions = members.map((member) => ({
     label: `${member.firstName} ${member.lastName}`,

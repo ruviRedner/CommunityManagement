@@ -4,6 +4,7 @@ import type { Dayjs } from 'dayjs';
 
 import { useCreateExpense } from '../../hooks/use-create-expense';
 import styles from './ExpenseFormDrawer.module.scss';
+import { getApiErrorMessage } from '../../utils/get-api-error-message';
 
 interface ExpenseFormValues {
   title: string;
@@ -29,7 +30,10 @@ export const ExpenseFormDrawer = ({
     onClose();
   };
 
-  const handleSubmit = async (values: ExpenseFormValues) => {
+ const handleSubmit = async (
+  values: ExpenseFormValues,
+): Promise<void> => {
+  try {
     const expense: CreateExpenseInput = {
       title: values.title,
       amount: values.amount,
@@ -41,7 +45,10 @@ export const ExpenseFormDrawer = ({
 
     message.success('ההוצאה נוספה בהצלחה');
     handleClose();
-  };
+  } catch (error) {
+    message.error(getApiErrorMessage(error));
+  }
+};
 
   return (
     <Drawer
