@@ -14,7 +14,9 @@ export const MobileAppLayout = () => {
         <Outlet />
       </main>
 
-      <BottomNavigation />
+      <div className={styles.navigation}>
+        <BottomNavigation />
+      </div>
     </div>
   );
 };

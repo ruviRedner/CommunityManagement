@@ -4,6 +4,7 @@ import { Button, Drawer, Form, Input, message } from 'antd';
 import { useCreateMember } from '../../hooks/use-create-member';
 import styles from './MemberFormDrawer.module.scss';
 import { getApiErrorMessage } from '../../utils/get-api-error-message';
+import { handleFormArrowNavigation } from '../../utils/form-arrow-navigation';
 
 interface MemberFormDrawerProps {
   isOpen: boolean;
@@ -45,6 +46,7 @@ export const MemberFormDrawer = ({
         form={form}
         layout="vertical"
         onFinish={handleSubmit}
+        onKeyDown={handleFormArrowNavigation}
       >
         <Form.Item
           label="שם פרטי"

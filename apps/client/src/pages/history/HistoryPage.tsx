@@ -16,7 +16,7 @@ export const HistoryPage = () => {
 
   return (
     <section className={styles.container}>
-      <div>
+      <div className={styles.header}>
         <Title className={styles.title} level={2}>
           היסטוריה
         </Title>

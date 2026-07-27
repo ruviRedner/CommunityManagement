@@ -63,8 +63,17 @@
 
 .list {
   display: flex;
+  max-height: min(40dvh, 320px);
   flex-direction: column;
   gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 4px;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
 }
 
 .charge {

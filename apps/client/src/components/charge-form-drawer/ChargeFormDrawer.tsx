@@ -17,6 +17,7 @@ import { PayerFields } from './PayerFields';
 import type { ChargeFormValues } from './charge-form.types';
 import styles from './ChargeFormDrawer.module.scss';
 import { getApiErrorMessage } from '../../utils/get-api-error-message';
+import { handleFormArrowNavigation } from '../../utils/form-arrow-navigation';
 
 interface ChargeFormDrawerProps {
   isOpen: boolean;
@@ -120,6 +121,7 @@ export const ChargeFormDrawer = ({
         }}
         layout="vertical"
         onFinish={handleSubmit}
+        onKeyDown={handleFormArrowNavigation}
       >
         <PayerFields
           areGuestsLoading={areGuestsLoading}

@@ -5,6 +5,7 @@ import type { Dayjs } from 'dayjs';
 import { useCreateExpense } from '../../hooks/use-create-expense';
 import styles from './ExpenseFormDrawer.module.scss';
 import { getApiErrorMessage } from '../../utils/get-api-error-message';
+import { handleFormArrowNavigation } from '../../utils/form-arrow-navigation';
 
 interface ExpenseFormValues {
   title: string;
@@ -60,7 +61,12 @@ export const ExpenseFormDrawer = ({
       title="הוספת הוצאה"
       onClose={handleClose}
     >
-      <Form form={form} layout="vertical" onFinish={handleSubmit}>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleSubmit}
+        onKeyDown={handleFormArrowNavigation}
+      >
         <Form.Item
           label="כותרת"
           name="title"

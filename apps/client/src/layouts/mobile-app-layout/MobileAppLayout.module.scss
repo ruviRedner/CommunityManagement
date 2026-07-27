@@ -1,8 +1,11 @@
 @use '../../styles/variables' as variables;
 
 .layout {
-  min-height: 100dvh;
-  background: variables.$color-background;
+  display: flex;
+  height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .header {
@@ -15,6 +18,7 @@
     12px;
   background: variables.$color-primary;
   color: variables.$color-surface;
+  flex-shrink: 0;
 }
 
 .title {
@@ -31,4 +35,11 @@
       20px +
       env(safe-area-inset-bottom)
     );
+   min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.navigation {
+  flex-shrink: 0;
 }
