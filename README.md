@@ -1,96 +1,192 @@
-# CommunityManagement
+# Community Management
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A mobile-first full-stack application for managing community finances, members, charges, payments, expenses, and activity history.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+The system gives community managers a clear overview of the community fund and provides simple tools for handling daily financial activity.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## Features
 
-## Run tasks
+- Community dashboard with:
+  - Current balance
+  - Open debts
+  - Paid income
+  - Total expenses
+  - Community member count
+- Community member management
+- Guest management
+- Creation of charges for members and guests
+- Marking charges as paid
+- Displaying each member's real open debt
+- Expense creation and deletion
+- Financial activity history
+- Mobile-first interface
+- Shared TypeScript types between the frontend and backend
 
-To run tasks with Nx use:
+## Tech Stack
 
-```sh
-npx nx <target> <project-name>
+### Frontend
+
+- React
+- TypeScript
+- Vite
+- Ant Design
+- TanStack Query
+- React Router
+- SCSS Modules
+- Axios
+
+### Backend
+
+- Node.js
+- NestJS
+- MongoDB
+- Mongoose
+- Swagger / OpenAPI
+- Class Validator
+
+### Development Tools
+
+- Nx Monorepo
+- ESLint
+- Git
+
+## Project Structure
+
+```text
+community-management/
+├── apps/
+│   ├── client/          # React frontend
+│   ├── server/          # NestJS backend
+│   ├── client-e2e/      # Frontend end-to-end tests
+│   └── server-e2e/      # Backend end-to-end tests
+├── libs/
+│   └── shared-types/    # Shared TypeScript types
+├── nx.json
+├── package.json
+└── README.md
 ```
 
-For example:
+## Main Business Flow
 
-```sh
-npx nx build myproject
+1. Add a community member or guest.
+2. Create a financial charge for that payer.
+3. View the open debt in the charges and members screens.
+4. Mark the charge as paid.
+5. Add or delete community expenses.
+6. View the updated financial summary on the dashboard.
+7. Review recorded actions in the history screen.
+
+## Requirements
+
+Before running the project, make sure the following are installed:
+
+- Node.js
+- npm
+- MongoDB
+- Git
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/ruviRedner/CommunityManagement.git
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+Enter the project directory:
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-To install a new plugin you can use the `nx add` command. Here's an example of adding the React plugin:
-```sh
-npx nx add @nx/react
+```bash
+cd CommunityManagement
 ```
 
-Use the plugin's generator to create new projects. For example, to create a new React app or library:
+Install dependencies:
 
-```sh
-# Generate an app
-npx nx g @nx/react:app demo
-
-# Generate a library
-npx nx g @nx/react:lib some-lib
+```bash
+npm install
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+## Environment Configuration
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Create the required environment files from the provided example files:
 
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
+```text
+apps/server/.env.example
+apps/client/.env.example
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+Copy each example file to a new `.env` file and provide the appropriate local values.
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Environment files containing private values must not be committed to Git.
 
-### Step 2
+## Running the Application
 
-Use the following command to configure a CI workflow for your workspace:
+Open two terminals from the project root.
 
-```sh
-npx nx g ci-workflow
+### Start the backend
+
+```bash
+npx nx serve server
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### Start the frontend
 
-## Install Nx Console
+```bash
+npx nx serve client
+```
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+Open the frontend URL printed in the terminal.
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Code Quality
 
-## Useful links
+Run lint for all projects:
 
-Learn more:
+```bash
+npx nx run-many -t lint
+```
 
-- [Learn more about this workspace setup](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Build all projects:
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```bash
+npx nx run-many -t build
+```
+
+Both commands should complete successfully before submitting or deploying the project.
+
+## Core Financial Calculations
+
+The dashboard uses the following calculations:
+
+```text
+Balance = Paid income - Expenses
+Open debts = Sum of all unpaid charges
+Paid income = Sum of all paid charges
+Expenses = Sum of all existing expenses
+Members count = Community members only
+```
+
+Guests are stored separately and are not included in the community member count.
+
+## API Documentation
+
+The backend uses Swagger/OpenAPI to document the available API endpoints.
+
+Start the backend and open the Swagger route configured in the NestJS application.
+
+## Current Status
+
+The MVP includes the main community-management flows:
+
+- Members
+- Guests
+- Charges
+- Payments
+- Expenses
+- Dashboard summary
+- Activity history
+
+## Author
+
+**Reuven Yosef Redner**
+
+- GitHub: [ruviRedner](https://github.com/ruviRedner)
+- LinkedIn: [ruvi-redner-685008326](https://www.linkedin.com/in/ruvi-redner-685008326/)
