@@ -15,6 +15,6 @@ export const getHistoryIcon = (action: HistoryAction) => {
     charge_created: <PlusOutlined />,
     charge_paid: <CheckCircleOutlined />,
     expense_created: <DollarOutlined />,
-} satisfies Record<HistoryAction, ReactNode>;
+  } satisfies Record<HistoryAction, ReactNode>;
   return icons[action];
 };

@@ -15,21 +15,17 @@ const { Title, Text } = Typography;
 export const MembersPage = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const { data: members = [], isLoading, isError } = useMembers();
+
   const {
-    data: members = [],
-    isLoading,
-    isError,
-  } = useMembers();
+    charges,
+    debtsByMember,
+    isLoading: areDebtsLoading,
+    isError: isDebtsError,
+  } = useMemberOpenDebts();
 
-const {
-  charges,
-  debtsByMember,
-  isLoading: areDebtsLoading,
-  isError: isDebtsError,
-} = useMemberOpenDebts();
-
-const isPageLoading = isLoading || areDebtsLoading;
-const isPageError = isError || isDebtsError;
+  const isPageLoading = isLoading || areDebtsLoading;
+  const isPageError = isError || isDebtsError;
 
   return (
     <section className={styles.container}>
@@ -39,9 +35,7 @@ const isPageError = isError || isDebtsError;
             חברי הקהילה
           </Title>
 
-          <Text type="secondary">
-            {members.length} חברים רשומים
-          </Text>
+          <Text type="secondary">{members.length} חברים רשומים</Text>
         </div>
 
         <Button
@@ -54,43 +48,39 @@ const isPageError = isError || isDebtsError;
         />
       </div>
 
-    {isPageLoading && <Spin size="large" />}
+      {isPageLoading && <Spin size="large" />}
 
-{isPageError && (
-  <Alert
-    title="לא ניתן לטעון את חברי הקהילה"
-    showIcon
-    type="error"
-  />
-)}
+      {isPageError && (
+        <Alert title="לא ניתן לטעון את חברי הקהילה" showIcon type="error" />
+      )}
 
-{!isPageLoading && !isPageError && members.length === 0 && (
-  <Empty description="עדיין לא נוספו חברים" />
-)}
+      {!isPageLoading && !isPageError && members.length === 0 && (
+        <Empty description="עדיין לא נוספו חברים" />
+      )}
 
-{!isPageLoading && !isPageError && members.length > 0 && (
-  <div className={styles.list}>
-    {members.map((member) => (
-      <MemberCard
-  fullName={`${member.firstName} ${member.lastName}`}
-  key={member._id}
-  openDebt={debtsByMember.get(member._id) ?? 0}
-  phone={member.phone}
-  onDetails={() => setSelectedMember(member)}
-/>
-    ))}
-  </div>
-)}
+      {!isPageLoading && !isPageError && members.length > 0 && (
+        <div className={styles.list}>
+          {members.map((member) => (
+            <MemberCard
+              fullName={`${member.firstName} ${member.lastName}`}
+              key={member._id}
+              openDebt={debtsByMember.get(member._id) ?? 0}
+              phone={member.phone}
+              onDetails={() => setSelectedMember(member)}
+            />
+          ))}
+        </div>
+      )}
 
       <MemberFormDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
       />
       <MemberDetailsDrawer
-  charges={charges}
-  member={selectedMember}
-  onClose={() => setSelectedMember(null)}
-/>
+        charges={charges}
+        member={selectedMember}
+        onClose={() => setSelectedMember(null)}
+      />
     </section>
   );
 };

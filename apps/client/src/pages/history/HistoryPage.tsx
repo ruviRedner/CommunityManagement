@@ -8,11 +8,7 @@ import styles from './HistoryPage.module.scss';
 const { Title, Text } = Typography;
 
 export const HistoryPage = () => {
-  const {
-    data: history = [],
-    isLoading,
-    isError,
-  } = useHistory();
+  const { data: history = [], isLoading, isError } = useHistory();
 
   return (
     <section className={styles.container}>
@@ -27,11 +23,7 @@ export const HistoryPage = () => {
       {isLoading && <Spin size="large" />}
 
       {isError && (
-        <Alert
-          message="לא ניתן לטעון את ההיסטוריה"
-          showIcon
-          type="error"
-        />
+        <Alert message="לא ניתן לטעון את ההיסטוריה" showIcon type="error" />
       )}
 
       {!isLoading && !isError && history.length === 0 && (

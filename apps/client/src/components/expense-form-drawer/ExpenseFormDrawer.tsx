@@ -1,5 +1,13 @@
 import type { CreateExpenseInput } from '@community-management/shared-types';
-import { Button, DatePicker, Drawer, Form, Input, InputNumber, message } from 'antd';
+import {
+  Button,
+  DatePicker,
+  Drawer,
+  Form,
+  Input,
+  InputNumber,
+  message,
+} from 'antd';
 import type { Dayjs } from 'dayjs';
 
 import { useCreateExpense } from '../../hooks/use-create-expense';
@@ -31,25 +39,23 @@ export const ExpenseFormDrawer = ({
     onClose();
   };
 
- const handleSubmit = async (
-  values: ExpenseFormValues,
-): Promise<void> => {
-  try {
-    const expense: CreateExpenseInput = {
-      title: values.title,
-      amount: values.amount,
-      description: values.description,
-      expenseDate: values.expenseDate.format('YYYY-MM-DD'),
-    };
+  const handleSubmit = async (values: ExpenseFormValues): Promise<void> => {
+    try {
+      const expense: CreateExpenseInput = {
+        title: values.title,
+        amount: values.amount,
+        description: values.description,
+        expenseDate: values.expenseDate.format('YYYY-MM-DD'),
+      };
 
-    await mutateAsync(expense);
+      await mutateAsync(expense);
 
-    message.success('ההוצאה נוספה בהצלחה');
-    handleClose();
-  } catch (error) {
-    message.error(getApiErrorMessage(error));
-  }
-};
+      message.success('ההוצאה נוספה בהצלחה');
+      handleClose();
+    } catch (error) {
+      message.error(getApiErrorMessage(error));
+    }
+  };
 
   return (
     <Drawer

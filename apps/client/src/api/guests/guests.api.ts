@@ -15,13 +15,8 @@ export const getRecentGuests = async (): Promise<Guest[]> => {
   return response.data;
 };
 
-export const createGuest = async (
-  guest: CreateGuestInput,
-): Promise<Guest> => {
-  const response = await axiosInstance.post<Guest>(
-    GUESTS_ENDPOINT,
-    guest,
-  );
+export const createGuest = async (guest: CreateGuestInput): Promise<Guest> => {
+  const response = await axiosInstance.post<Guest>(GUESTS_ENDPOINT, guest);
 
   return response.data;
 };

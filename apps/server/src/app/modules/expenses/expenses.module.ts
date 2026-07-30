@@ -14,7 +14,7 @@ import { HistoryModule } from '../history/history.module';
         schema: ExpenseSchema,
       },
     ]),
-    HistoryModule
+    HistoryModule,
   ],
   controllers: [ExpensesController],
   providers: [ExpensesService],

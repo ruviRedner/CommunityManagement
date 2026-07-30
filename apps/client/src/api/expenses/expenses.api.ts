@@ -24,8 +24,6 @@ export const createExpense = async (
   return response.data;
 };
 
-export const deleteExpense = async (
-  expenseId: string,
-): Promise<void> => {
+export const deleteExpense = async (expenseId: string): Promise<void> => {
   await axiosInstance.delete(`/expenses/${expenseId}`);
 };

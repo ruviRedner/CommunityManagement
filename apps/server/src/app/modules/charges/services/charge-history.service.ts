@@ -28,10 +28,7 @@ export class ChargeHistoryService {
     });
   }
 
-  async recordPaid(
-    charge: ChargeDocument,
-    payerName: string,
-  ): Promise<void> {
+  async recordPaid(charge: ChargeDocument, payerName: string): Promise<void> {
     await this.historyService.create({
       action: HISTORY_ACTION.chargePaid,
       title: 'חיוב סומן כשולם',

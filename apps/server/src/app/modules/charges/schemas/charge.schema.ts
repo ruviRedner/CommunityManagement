@@ -10,46 +10,44 @@ export const CHARGE_STATUS = {
   paid: 'paid',
 } as const;
 
-export type ChargeStatus =
-  (typeof CHARGE_STATUS)[keyof typeof CHARGE_STATUS];
+export type ChargeStatus = (typeof CHARGE_STATUS)[keyof typeof CHARGE_STATUS];
 
 export const PAYER_TYPE = {
   member: 'member',
   guest: 'guest',
 } as const;
 
-export type PayerType =
-  (typeof PAYER_TYPE)[keyof typeof PAYER_TYPE];
+export type PayerType = (typeof PAYER_TYPE)[keyof typeof PAYER_TYPE];
 @Schema({
   collection: 'charges',
   timestamps: true,
   versionKey: false,
 })
 export class Charge {
- @Prop({
-  type: String,
-  enum: Object.values(PAYER_TYPE),
-  default: PAYER_TYPE.member,
-  required: true,
-  index: true,
-})
-payerType!: PayerType;
+  @Prop({
+    type: String,
+    enum: Object.values(PAYER_TYPE),
+    default: PAYER_TYPE.member,
+    required: true,
+    index: true,
+  })
+  payerType!: PayerType;
 
-@Prop({
-  type: SchemaTypes.ObjectId,
-  ref: Member.name,
-  default: null,
-  index: true,
-})
-memberId!: Types.ObjectId | null;
+  @Prop({
+    type: SchemaTypes.ObjectId,
+    ref: Member.name,
+    default: null,
+    index: true,
+  })
+  memberId!: Types.ObjectId | null;
 
-@Prop({
-  type: SchemaTypes.ObjectId,
-  ref: Guest.name,
-  default: null,
-  index: true,
-})
-guestId!: Types.ObjectId | null;
+  @Prop({
+    type: SchemaTypes.ObjectId,
+    ref: Guest.name,
+    default: null,
+    index: true,
+  })
+  guestId!: Types.ObjectId | null;
 
   @Prop({
     required: true,

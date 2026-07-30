@@ -10,11 +10,11 @@ export const useCreateExpense = () => {
   return useMutation({
     mutationFn: createExpense,
     onSuccess: async () => {
-  await invalidateQueryKeys(queryClient, [
-    QUERY_KEYS.expenses.all,
-    QUERY_KEYS.dashboard.summary,
-    QUERY_KEYS.history.all,
-  ]);
-},
+      await invalidateQueryKeys(queryClient, [
+        QUERY_KEYS.expenses.all,
+        QUERY_KEYS.dashboard.summary,
+        QUERY_KEYS.history.all,
+      ]);
+    },
   });
 };

@@ -9,11 +9,7 @@ interface ChargeRowProps {
   onPay: (chargeId: string) => void;
 }
 
-export const ChargeRow = ({
-  charge,
-  isPaying,
-  onPay,
-}: ChargeRowProps) => {
+export const ChargeRow = ({ charge, isPaying, onPay }: ChargeRowProps) => {
   const isPaid = charge.status === 'paid';
 
   return (
@@ -21,9 +17,7 @@ export const ChargeRow = ({
       <div className={styles.chargeDetails}>
         <strong>{charge.description}</strong>
 
-        <span>
-          {new Date(charge.createdAt).toLocaleDateString('he-IL')}
-        </span>
+        <span>{new Date(charge.createdAt).toLocaleDateString('he-IL')}</span>
       </div>
 
       <div className={styles.chargeActions}>

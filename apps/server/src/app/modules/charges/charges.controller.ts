@@ -1,9 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
-import {
-  ApiCreatedResponse,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { CreateChargeDto } from './dto/create-charge.dto';
 import { ChargesService } from './charges.service';
@@ -26,19 +22,19 @@ export class ChargesController {
     return this.chargesService.create(createChargeDto);
   }
 
-@Get()
-@ApiOperation({
-  summary: 'Get all charges',
-})
-findAll() {
-  return this.chargesService.findAll();
-}
+  @Get()
+  @ApiOperation({
+    summary: 'Get all charges',
+  })
+  findAll() {
+    return this.chargesService.findAll();
+  }
 
-@Patch(':id/pay')
-@ApiOperation({
-  summary: 'Mark charge as paid',
-})
-markAsPaid(@Param('id') chargeId: string) {
-  return this.chargesService.markAsPaid(chargeId);
-}
+  @Patch(':id/pay')
+  @ApiOperation({
+    summary: 'Mark charge as paid',
+  })
+  markAsPaid(@Param('id') chargeId: string) {
+    return this.chargesService.markAsPaid(chargeId);
+  }
 }

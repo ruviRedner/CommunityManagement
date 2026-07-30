@@ -16,21 +16,17 @@ const { Title, Text } = Typography;
 export const DashboardPage = () => {
   const { data, isLoading, isError } = useDashboardSummary();
 
- if (isLoading) {
-  return (
-    <div className={styles.loader}>
-      <Spin size="large" />
-    </div>
-  );
-}
+  if (isLoading) {
+    return (
+      <div className={styles.loader}>
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   if (isError || !data) {
     return (
-      <Alert
-        title="לא ניתן לטעון את נתוני לוח הבקרה"
-        showIcon
-        type="error"
-      />
+      <Alert title="לא ניתן לטעון את נתוני לוח הבקרה" showIcon type="error" />
     );
   }
 
@@ -53,12 +49,12 @@ export const DashboardPage = () => {
       value: `₪${data.paidIncome}`,
       icon: <WalletOutlined />,
     },
-     {
-    key: 'expenses',
-    title: 'סה״כ הוצאות',
-    value: `₪${data.expenses.toLocaleString('he-IL')}`,
-    icon: <DollarOutlined />,
-  },
+    {
+      key: 'expenses',
+      title: 'סה״כ הוצאות',
+      value: `₪${data.expenses.toLocaleString('he-IL')}`,
+      icon: <DollarOutlined />,
+    },
     {
       key: 'members',
       title: 'חברי קהילה',
@@ -78,23 +74,21 @@ export const DashboardPage = () => {
       </div>
 
       <div className={styles.grid}>
-  {stats.map((stat) => (
-    <div
-      className={
-        stat.key === 'members'
-          ? styles.fullWidthCard
-          : undefined
-      }
-      key={stat.key}
-    >
-      <DashboardStatCard
-        icon={stat.icon}
-        title={stat.title}
-        value={stat.value}
-      />
-    </div>
-  ))}
-</div>
+        {stats.map((stat) => (
+          <div
+            className={
+              stat.key === 'members' ? styles.fullWidthCard : undefined
+            }
+            key={stat.key}
+          >
+            <DashboardStatCard
+              icon={stat.icon}
+              title={stat.title}
+              value={stat.value}
+            />
+          </div>
+        ))}
+      </div>
     </section>
   );
 };

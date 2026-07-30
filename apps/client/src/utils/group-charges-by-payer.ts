@@ -1,7 +1,4 @@
-import type {
-  Charge,
-  PayerType,
-} from '@community-management/shared-types';
+import type { Charge, PayerType } from '@community-management/shared-types';
 
 export interface PayerChargeGroup {
   payerId: string;
@@ -34,9 +31,7 @@ const getPayerDetails = (charge: Charge) => {
   return null;
 };
 
-export const groupChargesByPayer = (
-  charges: Charge[],
-): PayerChargeGroup[] => {
+export const groupChargesByPayer = (charges: Charge[]): PayerChargeGroup[] => {
   const groups = new Map<string, PayerChargeGroup>();
 
   charges.forEach((charge) => {

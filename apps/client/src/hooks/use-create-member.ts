@@ -10,11 +10,11 @@ export const useCreateMember = () => {
   return useMutation({
     mutationFn: createMember,
     onSuccess: async () => {
-  await invalidateQueryKeys(queryClient, [
-    QUERY_KEYS.members.all,
-    QUERY_KEYS.dashboard.summary,
-    QUERY_KEYS.history.all,
-  ]);
-},
+      await invalidateQueryKeys(queryClient, [
+        QUERY_KEYS.members.all,
+        QUERY_KEYS.dashboard.summary,
+        QUERY_KEYS.history.all,
+      ]);
+    },
   });
 };

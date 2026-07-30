@@ -19,13 +19,13 @@ export type HistoryRecordDocument = HydratedDocument<HistoryRecord>;
   versionKey: false,
 })
 export class HistoryRecord {
- @Prop({
-  type: String,
-  enum: Object.values(HISTORY_ACTION),
-  required: true,
-  index: true,
-})
-action!: HistoryAction;
+  @Prop({
+    type: String,
+    enum: Object.values(HISTORY_ACTION),
+    required: true,
+    index: true,
+  })
+  action!: HistoryAction;
 
   @Prop({
     required: true,
@@ -42,12 +42,12 @@ action!: HistoryAction;
   description!: string;
 
   @Prop({
-  type: String,
-  enum: Object.values(HISTORY_ENTITY_TYPE),
-  required: true,
-  index: true,
-})
-entityType!: HistoryEntityType;
+    type: String,
+    enum: Object.values(HISTORY_ENTITY_TYPE),
+    required: true,
+    index: true,
+  })
+  entityType!: HistoryEntityType;
 
   @Prop({
     required: true,
@@ -62,8 +62,7 @@ entityType!: HistoryEntityType;
   metadata!: Record<string, unknown>;
 }
 
-export const HistoryRecordSchema =
-  SchemaFactory.createForClass(HistoryRecord);
+export const HistoryRecordSchema = SchemaFactory.createForClass(HistoryRecord);
 
 HistoryRecordSchema.index({ createdAt: -1 });
 HistoryRecordSchema.index({ entityType: 1, entityId: 1 });

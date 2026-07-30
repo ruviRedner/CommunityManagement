@@ -1,8 +1,5 @@
 import { DownOutlined } from '@ant-design/icons';
-import type {
-  Charge,
-  PayerType,
-} from '@community-management/shared-types';
+import type { Charge, PayerType } from '@community-management/shared-types';
 import { Collapse, message, Tag } from 'antd';
 
 import { usePayCharge } from '../../hooks/use-pay-charge';
@@ -31,13 +28,13 @@ export const MemberChargesCard = ({
   const hasMultipleCharges = charges.length > 1;
 
   const handlePay = async (chargeId: string): Promise<void> => {
-  try {
-    await mutateAsync(chargeId);
-    message.success('החיוב סומן כשולם');
-  } catch (error) {
-    message.error(getApiErrorMessage(error));
-  }
-};
+    try {
+      await mutateAsync(chargeId);
+      message.success('החיוב סומן כשולם');
+    } catch (error) {
+      message.error(getApiErrorMessage(error));
+    }
+  };
 
   const header = (
     <div className={styles.header}>
@@ -69,11 +66,7 @@ export const MemberChargesCard = ({
       <article className={styles.singleCard}>
         {header}
 
-        <ChargeRow
-          charge={charges[0]}
-          isPaying={isPending}
-          onPay={handlePay}
-        />
+        <ChargeRow charge={charges[0]} isPaying={isPending} onPay={handlePay} />
       </article>
     );
   }

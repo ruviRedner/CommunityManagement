@@ -1,4 +1,4 @@
-import { ChargeMember } from "./member.type";
+import { ChargeMember } from './member.type';
 
 export type PayerType = 'member' | 'guest';
 export type ChargeStatus = 'pending' | 'paid';

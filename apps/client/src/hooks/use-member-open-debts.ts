@@ -7,10 +7,7 @@ export const useMemberOpenDebts = () => {
   const chargesQuery = useCharges();
   const charges = chargesQuery.data ?? [];
 
-  const debtsByMember = useMemo(
-    () => getMemberOpenDebts(charges),
-    [charges],
-  );
+  const debtsByMember = useMemo(() => getMemberOpenDebts(charges), [charges]);
 
   return {
     charges,

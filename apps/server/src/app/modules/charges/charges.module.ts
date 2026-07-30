@@ -21,13 +21,13 @@ import { ChargeHistoryService } from './services/charge-history.service';
         schema: MemberSchema,
       },
       {
-  name: Guest.name,
-  schema: GuestSchema,
-},
+        name: Guest.name,
+        schema: GuestSchema,
+      },
     ]),
-    HistoryModule
+    HistoryModule,
   ],
   controllers: [ChargesController],
-  providers: [ChargesService,ChargeHistoryService],
+  providers: [ChargesService, ChargeHistoryService],
 })
 export class ChargesModule {}

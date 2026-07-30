@@ -11,13 +11,8 @@ interface ExpenseCardProps {
   expense: Expense;
 }
 
-export const ExpenseCard = ({
-  expense,
-}: ExpenseCardProps) => {
-  const {
-    mutateAsync: deleteExpense,
-    isPending,
-  } = useDeleteExpense();
+export const ExpenseCard = ({ expense }: ExpenseCardProps) => {
+  const { mutateAsync: deleteExpense, isPending } = useDeleteExpense();
 
   const handleDelete = async (): Promise<void> => {
     try {
@@ -31,20 +26,14 @@ export const ExpenseCard = ({
   return (
     <article className={styles.card}>
       <div className={styles.details}>
-        <strong className={styles.title}>
-          {expense.title}
-        </strong>
+        <strong className={styles.title}>{expense.title}</strong>
 
         {expense.description && (
-          <span className={styles.description}>
-            {expense.description}
-          </span>
+          <span className={styles.description}>{expense.description}</span>
         )}
 
         <span className={styles.date}>
-          {new Date(
-            expense.expenseDate,
-          ).toLocaleDateString('he-IL')}
+          {new Date(expense.expenseDate).toLocaleDateString('he-IL')}
         </span>
       </div>
 

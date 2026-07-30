@@ -37,10 +37,7 @@ const bootstrap = async (): Promise<void> => {
     .setVersion('1.0')
     .build();
 
-  const swaggerDocument = SwaggerModule.createDocument(
-    app,
-    swaggerConfig,
-  );
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
 
   SwaggerModule.setup(SWAGGER_PATH, app, swaggerDocument);
 

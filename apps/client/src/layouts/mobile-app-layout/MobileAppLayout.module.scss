@@ -12,9 +12,7 @@
   display: flex;
   min-height: 64px;
   align-items: center;
-  padding:
-    calc(12px + env(safe-area-inset-top))
-    variables.$mobile-page-padding
+  padding: calc(12px + env(safe-area-inset-top)) variables.$mobile-page-padding
     12px;
   background: variables.$color-primary;
   color: variables.$color-surface;
@@ -27,15 +25,11 @@
 }
 
 .content {
-  padding:
-    20px
-    variables.$mobile-page-padding
+  padding: 20px variables.$mobile-page-padding
     calc(
-      variables.$bottom-navigation-height +
-      20px +
-      env(safe-area-inset-bottom)
+      variables.$bottom-navigation-height + 20px + env(safe-area-inset-bottom)
     );
-   min-height: 0;
+  min-height: 0;
   flex: 1;
   overflow: hidden;
 }

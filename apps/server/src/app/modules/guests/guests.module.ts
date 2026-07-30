@@ -14,7 +14,7 @@ import { HistoryModule } from '../history/history.module';
         schema: GuestSchema,
       },
     ]),
-    HistoryModule
+    HistoryModule,
   ],
   controllers: [GuestsController],
   providers: [GuestsService],

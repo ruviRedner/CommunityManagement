@@ -10,11 +10,11 @@ export const useCreateCharge = () => {
   return useMutation({
     mutationFn: createCharge,
     onSuccess: async () => {
-  await invalidateQueryKeys(queryClient, [
-    QUERY_KEYS.charges.all,
-    QUERY_KEYS.dashboard.summary,
-    QUERY_KEYS.history.all,
-  ]);
-},
+      await invalidateQueryKeys(queryClient, [
+        QUERY_KEYS.charges.all,
+        QUERY_KEYS.dashboard.summary,
+        QUERY_KEYS.history.all,
+      ]);
+    },
   });
 };

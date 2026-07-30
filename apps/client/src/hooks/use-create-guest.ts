@@ -10,10 +10,10 @@ export const useCreateGuest = () => {
   return useMutation({
     mutationFn: createGuest,
     onSuccess: async () => {
-  await invalidateQueryKeys(queryClient, [
-    QUERY_KEYS.guests.all,
-    QUERY_KEYS.history.all,
-  ]);
-},
+      await invalidateQueryKeys(queryClient, [
+        QUERY_KEYS.guests.all,
+        QUERY_KEYS.history.all,
+      ]);
+    },
   });
 };

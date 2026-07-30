@@ -16,6 +16,6 @@ export const QUERY_KEYS = {
     summary: ['dashboard', 'summary'],
   },
   history: {
-  all: ['history'],
-},
+    all: ['history'],
+  },
 } as const;

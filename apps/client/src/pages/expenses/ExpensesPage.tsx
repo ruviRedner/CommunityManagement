@@ -12,11 +12,7 @@ const { Title, Text } = Typography;
 export const ExpensesPage = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const {
-    data: expenses = [],
-    isLoading,
-    isError,
-  } = useExpenses();
+  const { data: expenses = [], isLoading, isError } = useExpenses();
 
   return (
     <section className={styles.container}>
@@ -42,11 +38,7 @@ export const ExpensesPage = () => {
       {isLoading && <Spin size="large" />}
 
       {isError && (
-        <Alert
-          title="לא ניתן לטעון את ההוצאות"
-          showIcon
-          type="error"
-        />
+        <Alert title="לא ניתן לטעון את ההוצאות" showIcon type="error" />
       )}
 
       {!isLoading && !isError && expenses.length === 0 && (
@@ -56,10 +48,7 @@ export const ExpensesPage = () => {
       {!isLoading && !isError && expenses.length > 0 && (
         <div className={styles.list}>
           {expenses.map((expense) => (
-             <ExpenseCard
-      expense={expense}
-      key={expense._id}
-    />
+            <ExpenseCard expense={expense} key={expense._id} />
           ))}
         </div>
       )}

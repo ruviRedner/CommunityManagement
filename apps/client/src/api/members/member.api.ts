@@ -16,10 +16,7 @@ export const getMembers = async (): Promise<Member[]> => {
 export const createMember = async (
   member: CreateMemberInput,
 ): Promise<Member> => {
-  const response = await axiosInstance.post<Member>(
-    MEMBERS_ENDPOINT,
-    member,
-  );
+  const response = await axiosInstance.post<Member>(MEMBERS_ENDPOINT, member);
 
   return response.data;
 };

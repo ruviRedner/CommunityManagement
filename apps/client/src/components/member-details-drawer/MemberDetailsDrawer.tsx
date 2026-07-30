@@ -1,7 +1,4 @@
-import type {
-  Charge,
-  Member,
-} from '@community-management/shared-types';
+import type { Charge, Member } from '@community-management/shared-types';
 import { Descriptions, Drawer, Empty, Tag } from 'antd';
 
 import styles from './MemberDetailsDrawer.module.scss';

@@ -1,14 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
-import {
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
-import {
-  DashboardService,
-  DashboardSummary,
-} from './dashboard.service';
+import { DashboardService, DashboardSummary } from './dashboard.service';
 
 @ApiTags('Dashboard')
 @Controller('dashboard')

@@ -7,14 +7,8 @@ import {
   Charge,
   ChargeDocument,
 } from '../charges/schemas/charge.schema';
-import {
-  Expense,
-  ExpenseDocument,
-} from '../expenses/schemas/expense.schema';
-import {
-  Member,
-  MemberDocument,
-} from '../members/schemas/member.schema';
+import { Expense, ExpenseDocument } from '../expenses/schemas/expense.schema';
+import { Member, MemberDocument } from '../members/schemas/member.schema';
 
 interface SumResult {
   total: number;
@@ -42,13 +36,12 @@ export class DashboardService {
   ) {}
 
   async getSummary(): Promise<DashboardSummary> {
-    const [paidIncome, openDebts, expenses, membersCount] =
-      await Promise.all([
-        this.sumCharges(CHARGE_STATUS.paid),
-        this.sumCharges(CHARGE_STATUS.pending),
-        this.sumExpenses(),
-        this.memberModel.countDocuments().exec(),
-      ]);
+    const [paidIncome, openDebts, expenses, membersCount] = await Promise.all([
+      this.sumCharges(CHARGE_STATUS.paid),
+      this.sumCharges(CHARGE_STATUS.pending),
+      this.sumExpenses(),
+      this.memberModel.countDocuments().exec(),
+    ]);
 
     return {
       balance: paidIncome - expenses,

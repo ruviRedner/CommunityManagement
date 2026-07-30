@@ -16,17 +16,12 @@ export const getCharges = async (): Promise<Charge[]> => {
 export const createCharge = async (
   charge: CreateChargeInput,
 ): Promise<Charge> => {
-  const response = await axiosInstance.post<Charge>(
-    CHARGES_ENDPOINT,
-    charge,
-  );
+  const response = await axiosInstance.post<Charge>(CHARGES_ENDPOINT, charge);
 
   return response.data;
 };
 
-export const payCharge = async (
-  chargeId: string,
-): Promise<Charge> => {
+export const payCharge = async (chargeId: string): Promise<Charge> => {
   const response = await axiosInstance.patch<Charge>(
     `${CHARGES_ENDPOINT}/${chargeId}/pay`,
   );

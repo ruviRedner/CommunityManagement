@@ -29,9 +29,9 @@ export const appRouter = createBrowserRouter([
         element: <HistoryPage />,
       },
       {
-  path: APP_ROUTES.expenses,
-  element: <ExpensesPage />,
-},
+        path: APP_ROUTES.expenses,
+        element: <ExpensesPage />,
+      },
     ],
   },
   {

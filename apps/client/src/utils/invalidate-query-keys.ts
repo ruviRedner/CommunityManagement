@@ -5,8 +5,6 @@ export const invalidateQueryKeys = async (
   queryKeys: readonly QueryKey[],
 ): Promise<void> => {
   await Promise.all(
-    queryKeys.map((queryKey) =>
-      queryClient.invalidateQueries({ queryKey }),
-    ),
+    queryKeys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   );
 };

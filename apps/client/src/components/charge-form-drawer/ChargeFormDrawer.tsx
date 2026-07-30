@@ -35,8 +35,7 @@ export const ChargeFormDrawer = ({
     CHARGE_PAYER_OPTION.member;
 
   const { data: members = [], isLoading: areMembersLoading } = useMembers();
-  const { data: guests = [], isLoading: areGuestsLoading } =
-    useRecentGuests();
+  const { data: guests = [], isLoading: areGuestsLoading } = useRecentGuests();
 
   const { mutateAsync: createGuest, isPending: isCreatingGuest } =
     useCreateGuest();
@@ -49,48 +48,46 @@ export const ChargeFormDrawer = ({
     onClose();
   };
 
- const handleSubmit = async (
-  values: ChargeFormValues,
-): Promise<void> => {
-  try {
-    let chargeInput: CreateChargeInput;
+  const handleSubmit = async (values: ChargeFormValues): Promise<void> => {
+    try {
+      let chargeInput: CreateChargeInput;
 
-    if (values.payerOption === CHARGE_PAYER_OPTION.member) {
-      chargeInput = {
-        payerType: 'member',
-        memberId: values.memberId,
-        amount: values.amount,
-        description: values.description,
-      };
-    } else {
-      let guestId = values.guestId;
+      if (values.payerOption === CHARGE_PAYER_OPTION.member) {
+        chargeInput = {
+          payerType: 'member',
+          memberId: values.memberId,
+          amount: values.amount,
+          description: values.description,
+        };
+      } else {
+        let guestId = values.guestId;
 
-      if (values.payerOption === CHARGE_PAYER_OPTION.newGuest) {
-        const createdGuest = await createGuest({
-          fullName: values.guestName!,
-          phone: values.guestPhone!,
-          note: values.guestNote!,
-        });
+        if (values.payerOption === CHARGE_PAYER_OPTION.newGuest) {
+          const createdGuest = await createGuest({
+            fullName: values.guestName!,
+            phone: values.guestPhone!,
+            note: values.guestNote!,
+          });
 
-        guestId = createdGuest._id;
+          guestId = createdGuest._id;
+        }
+
+        chargeInput = {
+          payerType: 'guest',
+          guestId,
+          amount: values.amount,
+          description: values.description,
+        };
       }
 
-      chargeInput = {
-        payerType: 'guest',
-        guestId,
-        amount: values.amount,
-        description: values.description,
-      };
+      await createCharge(chargeInput);
+
+      message.success('החיוב נוסף בהצלחה');
+      handleClose();
+    } catch (error) {
+      message.error(getApiErrorMessage(error));
     }
-
-    await createCharge(chargeInput);
-
-    message.success('החיוב נוסף בהצלחה');
-    handleClose();
-  } catch (error) {
-    message.error(getApiErrorMessage(error));
-  }
-};
+  };
 
   const memberOptions = members.map((member) => ({
     label: `${member.firstName} ${member.lastName}`,

@@ -31,9 +31,7 @@ export const handleFormArrowNavigation = (
   );
 
   const navigableFields = formItems
-    .map((formItem) =>
-      formItem.querySelector<HTMLElement>(FORM_FIELD_SELECTOR),
-    )
+    .map((formItem) => formItem.querySelector<HTMLElement>(FORM_FIELD_SELECTOR))
     .filter(
       (field): field is HTMLElement =>
         field !== null && field.getClientRects().length > 0,

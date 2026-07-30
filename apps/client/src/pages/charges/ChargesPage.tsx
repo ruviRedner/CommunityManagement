@@ -13,12 +13,8 @@ const { Title, Text } = Typography;
 export const ChargesPage = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const {
-    data: charges = [],
-    isLoading,
-    isError,
-  } = useCharges();
-  
+  const { data: charges = [], isLoading, isError } = useCharges();
+
   const chargeGroups = groupChargesByPayer(charges);
 
   return (
@@ -45,11 +41,7 @@ export const ChargesPage = () => {
       {isLoading && <Spin size="large" />}
 
       {isError && (
-        <Alert
-          title="לא ניתן לטעון את החיובים"
-          showIcon
-          type="error"
-        />
+        <Alert title="לא ניתן לטעון את החיובים" showIcon type="error" />
       )}
 
       {!isLoading && !isError && charges.length === 0 && (
@@ -57,20 +49,20 @@ export const ChargesPage = () => {
       )}
 
       {!isLoading && !isError && chargeGroups.length > 0 && (
-  <div className={styles.list}>
-    {chargeGroups.map((group) => (
-  <MemberChargesCard
-    charges={group.charges}
-    key={`${group.payerType}-${group.payerId}`}
-    note={group.note}
-    payerName={group.payerName}
-    payerType={group.payerType}
-    phone={group.phone}
-    totalPendingAmount={group.totalPendingAmount}
-  />
-))}
-  </div>
-)}
+        <div className={styles.list}>
+          {chargeGroups.map((group) => (
+            <MemberChargesCard
+              charges={group.charges}
+              key={`${group.payerType}-${group.payerId}`}
+              note={group.note}
+              payerName={group.payerName}
+              payerType={group.payerType}
+              phone={group.phone}
+              totalPendingAmount={group.totalPendingAmount}
+            />
+          ))}
+        </div>
+      )}
 
       <ChargeFormDrawer
         isOpen={isDrawerOpen}
