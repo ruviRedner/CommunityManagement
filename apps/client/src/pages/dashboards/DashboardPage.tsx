@@ -9,7 +9,7 @@ import { Alert, Spin, Typography } from 'antd';
 
 import { DashboardStatCard } from '../../components/dashboard-stat-card/DashboardStatCard';
 import { useDashboardSummary } from '../../hooks/use-dashboard-summary';
-import styles from './DashboardPage.module.scss';
+import styles from './dashboardPage.module.scss';
 
 const { Title, Text } = Typography;
 
