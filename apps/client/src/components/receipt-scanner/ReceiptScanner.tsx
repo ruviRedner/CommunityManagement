@@ -1,15 +1,7 @@
-import {
-  CameraOutlined,
-  FileImageOutlined,
-} from '@ant-design/icons';
-import type {
-  ReceiptAnalysis,
-} from '../../types/receipt-analysis';
-import { Button, message, Progress, Space } from 'antd';
-import {
-  useRef,
-  type ChangeEvent,
-} from 'react';
+import { FileImageOutlined } from '@ant-design/icons';
+import type { ReceiptAnalysis } from '../../types/receipt-analysis';
+import { Button, message, Progress } from 'antd';
+import { useRef, type ChangeEvent } from 'react';
 
 import {
   RECEIPT_OCR,
@@ -19,19 +11,13 @@ import { useReceiptOcr } from '../../hooks/use-receipt-ocr';
 import styles from './ReceiptScanner.module.scss';
 
 interface ReceiptScannerProps {
-  onAnalysisComplete: (
-    analysis: ReceiptAnalysis,
-  ) => void;
+  onAnalysisComplete: (analysis: ReceiptAnalysis) => void;
 }
 
 export const ReceiptScanner = ({
   onAnalysisComplete,
 }: ReceiptScannerProps) => {
-  const cameraInputRef =
-    useRef<HTMLInputElement>(null);
-
-  const galleryInputRef =
-    useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
     mutateAsync: analyzeReceipt,
@@ -43,29 +29,22 @@ export const ReceiptScanner = ({
   const validateFile = (file: File): boolean => {
     if (
       !SUPPORTED_RECEIPT_MIME_TYPES.includes(
-        file.type as
-          (typeof SUPPORTED_RECEIPT_MIME_TYPES)[number],
+        file.type as (typeof SUPPORTED_RECEIPT_MIME_TYPES)[number],
       )
     ) {
-      message.error(
-        'אפשר להעלות תמונת JPEG, PNG או WebP בלבד',
-      );
+      message.error('אפשר להעלות תמונת JPEG, PNG או WebP בלבד');
       return false;
     }
 
     if (file.size > RECEIPT_OCR.maxFileSize) {
-      message.error(
-        'התמונה גדולה מדי. הגודל המרבי הוא 10MB',
-      );
+      message.error('התמונה גדולה מדי. הגודל המרבי הוא 10MB');
       return false;
     }
 
     return true;
   };
 
-  const handleFile = async (
-    file: File,
-  ): Promise<void> => {
+  const handleFile = async (file: File): Promise<void> => {
     if (!validateFile(file)) {
       return;
     }
@@ -75,10 +54,7 @@ export const ReceiptScanner = ({
 
       onAnalysisComplete(analysis);
 
-      if (
-        analysis.confidence >=
-        RECEIPT_OCR.highConfidence
-      ) {
+      if (analysis.confidence >= RECEIPT_OCR.highConfidence) {
         message.success(
           'פרטי הקבלה הוכנסו לטופס. יש לבדוק אותם לפני השמירה.',
         );
@@ -102,6 +78,7 @@ export const ReceiptScanner = ({
   ): Promise<void> => {
     const file = event.target.files?.[0];
 
+    // מאפשר לבחור שוב את אותו הקובץ.
     event.target.value = '';
 
     if (file) {
@@ -110,66 +87,49 @@ export const ReceiptScanner = ({
   };
 
   return (
-    <section className={styles.container}>
-      <input
-        ref={cameraInputRef}
-        accept="image/jpeg,image/png,image/webp"
-        capture="environment"
-        className={styles.hiddenInput}
-        type="file"
-        onChange={handleInputChange}
+   <section className={styles.container}>
+  <input
+    ref={fileInputRef}
+    accept={SUPPORTED_RECEIPT_MIME_TYPES.join(',')}
+    style={{ display: 'none' }}
+    type="file"
+    hidden
+    onChange={handleInputChange}
+  />
+
+  <Button
+    block
+    disabled={isPending}
+    icon={<FileImageOutlined />}
+    loading={isPending}
+    size="large"
+    type="primary"
+    onClick={() => fileInputRef.current?.click()}
+  >
+    הוספת קבלה
+  </Button>
+
+  {!isPending && (
+    <span className={styles.hint}>
+      ניתן לצלם קבלה או לבחור תמונה מהמכשיר
+    </span>
+  )}
+
+  {isPending && (
+    <div className={styles.progress}>
+      <span>{progressText}</span>
+
+      <Progress
+        percent={progress}
+        size="small"
+        status="active"
       />
 
-      <input
-        ref={galleryInputRef}
-        accept="image/jpeg,image/png,image/webp"
-        className={styles.hiddenInput}
-        type="file"
-        onChange={handleInputChange}
-      />
-
-      <Space className={styles.actions} size={8}>
-        <Button
-          block
-          disabled={isPending}
-          icon={<CameraOutlined />}
-          size="large"
-          onClick={() =>
-            cameraInputRef.current?.click()
-          }
-        >
-          צלם קבלה
-        </Button>
-
-        <Button
-          block
-          disabled={isPending}
-          icon={<FileImageOutlined />}
-          size="large"
-          onClick={() =>
-            galleryInputRef.current?.click()
-          }
-        >
-          בחר תמונה
-        </Button>
-      </Space>
-
-      {isPending && (
-        <div className={styles.progress}>
-          <span>{progressText}</span>
-
-          <Progress
-            percent={progress}
-            size="small"
-            status="active"
-          />
-
-          <small>
-            בסריקה הראשונה טעינת השפות עשויה לקחת
-            מעט יותר זמן.
-          </small>
-        </div>
-      )}
-    </section>
+      <small>
+        בסריקה הראשונה טעינת השפות עשויה לקחת מעט יותר זמן.
+      </small>
+    </div>
+  )}
+</section>
   );
 };
