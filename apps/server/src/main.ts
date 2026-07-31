@@ -3,9 +3,9 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import compression from 'compression';
 import helmet from 'helmet';
-
+import { setServers } from 'node:dns';
 import { AppModule } from './app/app.module';
-
+setServers (['1.1.1.1', '8.8.8.8']);
 const API_PREFIX = 'api';
 const SWAGGER_PATH = 'api/docs';
 const DEFAULT_PORT = 3000;

@@ -14,6 +14,12 @@ import { useCreateExpense } from '../../hooks/use-create-expense';
 import styles from './ExpenseFormDrawer.module.scss';
 import { getApiErrorMessage } from '../../utils/get-api-error-message';
 import { handleFormArrowNavigation } from '../../utils/form-arrow-navigation';
+import dayjs from 'dayjs';
+
+import { ReceiptScanner } from '../receipt-scanner/ReceiptScanner';
+import type {
+  ReceiptAnalysis,
+} from '../../types/receipt-analysis';
 
 interface ExpenseFormValues {
   title: string;
@@ -33,7 +39,26 @@ export const ExpenseFormDrawer = ({
 }: ExpenseFormDrawerProps) => {
   const [form] = Form.useForm<ExpenseFormValues>();
   const { mutateAsync, isPending } = useCreateExpense();
+  const handleReceiptAnalysis = (
+  analysis: ReceiptAnalysis,
+): void => {
+  form.setFieldsValue({
+    title:
+      analysis.merchantName ??
+      analysis.rawText.split('\n')[0] ??
+      undefined,
 
+    amount: analysis.amount ?? undefined,
+
+    expenseDate: analysis.expenseDate
+      ? dayjs(analysis.expenseDate)
+      : undefined,
+
+    description: analysis.merchantName
+      ? `רכישה מ-${analysis.merchantName}`
+      : undefined,
+  });
+};
   const handleClose = () => {
     form.resetFields();
     onClose();
@@ -73,6 +98,10 @@ export const ExpenseFormDrawer = ({
         onFinish={handleSubmit}
         onKeyDown={handleFormArrowNavigation}
       >
+
+        <ReceiptScanner
+  onAnalysisComplete={handleReceiptAnalysis}
+/>
         <Form.Item
           label="כותרת"
           name="title"
