@@ -3,12 +3,52 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { mongo } from 'mongoose';
 import { MembersModule } from './modules/members/members.module';
 import { ChargesModule } from './modules/charges/charges.module';
 import { GuestsModule } from './modules/guests/guests.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { HistoryModule } from './modules/history/history.module';
+
+// Validate configuration before Mongoose can attempt a connection.
+const databaseUri = (configService: ConfigService): string => {
+  const isTest = configService.get<string>('NODE_ENV') === 'test';
+  const key = isTest ? 'TEST_MONGODB_URI' : 'MONGODB_URI';
+  const uri = configService.get<string>(key)?.trim() ?? '';
+
+  const getDatabaseName = (value: string, variable: string): string => {
+    try {
+      if (!value) {
+        throw new Error('Missing URI');
+      }
+      // The constructor parses options only; do not call connect().
+      return new mongo.MongoClient(value).options.dbName;
+    } catch {
+      throw new Error(`${variable} must be a valid MongoDB connection URI.`);
+    }
+  };
+  const selectedDatabase = getDatabaseName(uri, key);
+
+  if (isTest) {
+    const developmentUri = configService.get<string>('MONGODB_URI')?.trim();
+    const developmentDatabase = developmentUri
+      ? getDatabaseName(developmentUri, 'MONGODB_URI')
+      : '';
+    const testDatabase = selectedDatabase;
+
+    if (
+      !/^[a-zA-Z0-9_-]+_test$/.test(testDatabase) ||
+      testDatabase === developmentDatabase
+    ) {
+      throw new Error(
+        'TEST_MONGODB_URI must select an explicit database ending in _test, different from the development database.',
+      );
+    }
+  }
+
+  return uri;
+};
 
 @Module({
   imports: [
@@ -19,7 +59,7 @@ import { HistoryModule } from './modules/history/history.module';
     MongooseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        uri: configService.getOrThrow<string>('MONGODB_URI'),
+        uri: databaseUri(configService),
       }),
     }),
     MembersModule,

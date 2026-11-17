@@ -61,7 +61,7 @@
           "buildTarget": "server:build:development"
         },
         "production": {
-          "buildTarget": "server:build:production"
+          "buildTarget": "server:build"
         }
       }
     }

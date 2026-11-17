@@ -78,79 +78,139 @@ community-management/
 
 ## Requirements
 
-Before running the project, make sure the following are installed:
+- Node.js **22.23.5**, pinned in `.nvmrc` (supported range: Node 22.13 or newer within Node 22).
+- npm **10.9.9**, bundled with the pinned Node release (supported range: npm 10.x).
+- A running local MongoDB instance, or a dedicated development database with its own credentials.
+- Git.
 
-- Node.js
-- npm
-- MongoDB
-- Git
+The pinned Node release satisfies the locked dependencies' declared Node requirements. Build/runtime verification is still required on your machine. No MongoDB installation or database reset is performed by these instructions.
 
 ## Installation
 
-Clone the repository:
+For a new checkout:
 
 ```bash
-git clone https://github.com/ruviRedner/CommunityManagement.git
-```
-
-Enter the project directory:
-
-```bash
+git clone --branch dev --single-branch https://github.com/ruviRedner/CommunityManagement.git
 cd CommunityManagement
 ```
 
-Install dependencies:
+If you use nvm and the pinned Node version is already installed:
 
 ```bash
-npm install
+nvm use
+node --version
+npm --version
 ```
 
-## Environment Configuration
-
-Create the required environment files from the provided example files:
-
-```text
-apps/server/.env.example
-apps/client/.env.example
-```
-
-Copy each example file to a new `.env` file and provide the appropriate local values.
-
-Environment files containing private values must not be committed to Git.
-
-## Running the Application
-
-Open two terminals from the project root.
-
-### Start the backend
+Otherwise select/install the exact version from `.nvmrc` using your preferred Node version manager. Install the locked project dependencies when authorized:
 
 ```bash
-npx nx serve server
+npm ci
 ```
 
-### Start the frontend
+`npm ci` installs from `package-lock.json` and replaces any existing `node_modules`; it should not update dependency resolutions. Do not use `npm update` as a setup step.
+
+## Environment configuration
+
+From the repository root, copy each example only if the destination does not already exist (POSIX shell):
 
 ```bash
-npx nx serve client
+if [ ! -e apps/server/.env ]; then cp apps/server/.env.example apps/server/.env; fi
+if [ ! -e apps/client/.env ]; then cp apps/client/.env.example apps/client/.env; fi
 ```
 
-Open the frontend URL printed in the terminal.
+On Windows, copy the same two files manually without overwriting existing settings. The examples contain local placeholders, not credentials. Real `.env` files stay ignored by Git.
 
-## Code Quality
+| Variable | Required | Example / behavior |
+| --- | --- | --- |
+| `MONGODB_URI` | Server, outside test mode | `mongodb://127.0.0.1:27017/community_management_dev` |
+| `PORT` | No | Server defaults to `3000`; use `3001` for a separate test server |
+| `VITE_BASE_URL` | Client | `http://localhost:3000/api`; include `/api` |
+| `NODE_ENV` | Only to select test mode explicitly | Set `test` when starting an isolated test server; ordinary Nx development commands need no override |
+| `TEST_MONGODB_URI` | Server when `NODE_ENV=test` | Explicit dedicated database, e.g. `mongodb://127.0.0.1:27017/community_management_test` |
 
-Run lint for all projects:
+The server loads `apps/server/.env`; Vite loads client environment files from `apps/client`. Run commands from the repository root. Exported process variables take precedence over `.env`, so check your terminal configuration if values appear unexpected. Vite mode-specific/local files can also override the base file.
+
+`VITE_*` values are public and included in the browser build: never place passwords or database connection strings there. The API URL must be an absolute HTTP(S) URL without credentials, query parameters, or a fragment. Restart the client after configuration changes; rebuild it when changing a deployed API URL.
+
+## Running the application
+
+Start local MongoDB separately, using only development data. Open two terminals at the repository root:
 
 ```bash
-npx nx run-many -t lint
+# Terminal 1: backend
+./node_modules/.bin/nx serve server
 ```
-
-Build all projects:
 
 ```bash
-npx nx run-many -t build
+# Terminal 2: frontend
+./node_modules/.bin/nx serve client
 ```
 
-Both commands should complete successfully before submitting or deploying the project.
+Default URLs:
+
+- Frontend: http://localhost:4200 (use the printed URL if that port is occupied).
+- API: http://localhost:3000/api
+- Swagger: http://localhost:3000/api/docs
+
+If the backend port changes, update `VITE_BASE_URL` to match. Client targets are inferred by Nx's Vite plugin. Server development serve uses its development build; production serve uses the production-default build:
+
+```bash
+./node_modules/.bin/nx serve server --configuration=production
+```
+
+Production serve is a build/runtime configuration, not a production deployment or an access-control boundary. The current application has no authentication; keep this setup local and use synthetic data.
+
+## Development and test database separation
+
+Use `community_management_dev` for development and a separate `community_management_test` database for tests. Never supply a production URI.
+
+When `NODE_ENV=test`, the server requires `TEST_MONGODB_URI` and never falls back to `MONGODB_URI`. The test URI must explicitly name a database ending in `_test`, using letters, digits, underscores or hyphens. It must differ from the development database name. Configuration errors do not print URI values.
+
+The suffix check prevents common configuration mistakes; it is not a permissions boundary. For hosted databases, use separate test credentials restricted to the test database. No setup step seeds, deletes, or cleans any database.
+
+**The existing E2E harness is not yet isolated:** it starts ordinary `server:serve` and targets port 3000 by default. Do not run it against development or real data. Wiring it to a dedicated test server and repairing its dependencies/configuration belongs to M2.
+
+For an explicitly authorized local test instance, after building the server:
+
+```bash
+NODE_ENV=test PORT=3001 \
+TEST_MONGODB_URI=mongodb://127.0.0.1:27017/community_management_test \
+node dist/apps/server/main.js
+```
+
+This starts a database connection; use only a disposable local test database. The command is not needed for build or static configuration checks.
+
+## Verification
+
+With dependencies already installed:
+
+```bash
+./node_modules/.bin/nx show project client
+./node_modules/.bin/nx show project server
+./node_modules/.bin/nx run-many -t build -p client,server --skip-nx-cache
+./node_modules/.bin/nx run-many -t lint -p client,server
+```
+
+Builds write generated output under `dist`; they do not require starting the application or connecting to MongoDB. These commands use local executables and do not implicitly download packages.
+
+When you have explicitly started the local development application, read-only smoke checks are:
+
+```bash
+curl --fail http://localhost:3000/api
+curl --fail http://localhost:3000/api/dashboard/summary
+curl --fail http://localhost:4200/
+```
+
+The greeting endpoint alone does not verify database queries. The dashboard check reads the configured database; use only the intended local development instance.
+
+Troubleshooting:
+
+- Missing database configuration: check `apps/server/.env` and process-variable overrides.
+- Database connection failure: check that the intended local MongoDB is running; do not substitute production credentials.
+- Missing/invalid API URL: check `apps/client/.env`, include `/api`, then restart Vite.
+- Unsupported runtime: select `.nvmrc` before dependency installation and verification.
+- Existing build/lint/E2E failures should be diagnosed separately; successful setup does not certify all application features.
 
 ## Core Financial Calculations
 
