@@ -1,9 +1,130 @@
-/* eslint-disable */
+import 'reflect-metadata';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { getConnectionToken } from '@nestjs/mongoose';
+import { Connection, mongo } from 'mongoose';
+import { MongoMemoryServer } from 'mongodb-memory-server-core';
 import axios from 'axios';
+import { randomUUID } from 'node:crypto';
+import { resolve, join } from 'node:path';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import type { AddressInfo } from 'node:net';
 
-module.exports = async function () {
-  // Configure axios for tests to use.
-  const host = process.env.HOST ?? 'localhost';
-  const port = process.env.PORT ?? '3000';
-  axios.defaults.baseURL = `http://${host}:${port}`;
-};
+export async function startTestApp(afterDatabaseStart?: (port: number) => void) {
+  const savedEnvironment = { ...process.env };
+  const dbName = `community_${randomUUID().replace(/-/g, '')}_test`;
+  let database: MongoMemoryServer | undefined;
+  let app: INestApplication | undefined;
+  let module: TestingModule | undefined;
+  let ownedDirectory: string | undefined;
+  const ownedClients = new Set<mongo.MongoClient>();
+  let stopped = false;
+  let connectGuard: jest.SpyInstance | undefined;
+  const restoreEnvironment = () => {
+    for (const key of Object.keys(process.env)) {
+      if (!(key in savedEnvironment)) delete process.env[key];
+    }
+    Object.assign(process.env, savedEnvironment);
+  };
+  const stop = async () => {
+    if (stopped) return;
+    stopped = true;
+    const failures: unknown[] = [];
+    const attempt = async (cleanup: () => Promise<unknown>) => {
+      try { await cleanup(); } catch (error) { failures.push(error); }
+    };
+    try {
+      if (app) await attempt(() => app.close());
+      else if (module) await attempt(() => module.close());
+      // Compilation can fail before it returns a TestingModule. These clients
+      // were admitted by the ownership guard, so they are still ours to close.
+      for (const client of ownedClients) await attempt(() => client.close());
+      let databaseStopped = !database;
+      await attempt(async () => {
+        await database?.stop({ doCleanup: true, force: false });
+        databaseStopped = true;
+      });
+      // This exact directory was created by this invocation, never supplied by
+      // configuration. Do not remove it if stopping its process failed.
+      if (ownedDirectory && databaseStopped) {
+        await attempt(() => rm(ownedDirectory, { recursive: true, force: true }));
+      }
+    } finally {
+      connectGuard?.mockRestore();
+      restoreEnvironment();
+    }
+    if (failures.length) throw Object.assign(new Error('Owned test resource cleanup failed'), { errors: failures });
+  };
+
+  try {
+    // Do not let external MongoMemoryServer settings select a binary or endpoint.
+    for (const key of Object.keys(process.env)) {
+      if (key.startsWith('MONGOMS_')) delete process.env[key];
+    }
+    process.env.NODE_ENV = 'test';
+    process.env.MONGODB_URI = '';
+    process.env.TEST_MONGODB_URI = '';
+    ownedDirectory = await mkdtemp(join(tmpdir(), 'community-e2e-'));
+    database = new MongoMemoryServer({
+      binary: {
+        version: '8.0.17',
+        downloadDir: resolve('node_modules/.cache/mongodb-binaries'),
+      },
+      instance: { ip: '127.0.0.1', dbName, dbPath: ownedDirectory },
+    });
+    await database.start();
+    const uri = database.getUri(dbName);
+    const parsed = new URL(uri);
+    if (parsed.hostname !== '127.0.0.1' || parsed.pathname !== `/${dbName}`) {
+      throw new Error('Refusing a database not owned by this test suite');
+    }
+    const databasePort = Number(parsed.port);
+    process.env.TEST_MONGODB_URI = uri;
+    afterDatabaseStart?.(databasePort);
+
+    const originalConnect = mongo.MongoClient.prototype.connect;
+    connectGuard = jest.spyOn(mongo.MongoClient.prototype, 'connect').mockImplementation(function (
+      this: mongo.MongoClient,
+    ) {
+      const hosts = this.options.hosts;
+      if (this.options.dbName !== dbName || hosts.length !== 1 ||
+          hosts[0].toString() !== `127.0.0.1:${databasePort}`) {
+        throw new Error('Refusing a connection outside the owned test database');
+      }
+      ownedClients.add(this);
+      return originalConnect.call(this);
+    });
+
+    // Import only after replacing externally supplied database configuration.
+    // Integration tests deliberately bootstrap the application under test.
+    // eslint-disable-next-line @nx/enforce-module-boundaries
+    const { AppModule } = await import('../../../server/src/app/app.module.js');
+    module = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = module.createNestApplication({ logger: false });
+    app.setGlobalPrefix('api');
+    app.useGlobalPipes(new ValidationPipe({
+      transform: true, whitelist: true, forbidNonWhitelisted: true,
+    }));
+    await app.listen(0, '127.0.0.1');
+    const address = app.getHttpServer().address() as AddressInfo;
+    const connection = app.get<Connection>(getConnectionToken());
+    if (connection.name !== dbName || connection.host !== '127.0.0.1' ||
+        connection.port !== databasePort) {
+      throw new Error('Unexpected active database connection');
+    }
+    return {
+      api: axios.create({ baseURL: `http://127.0.0.1:${address.port}`, proxy: false }),
+      dbName,
+      databasePort,
+      httpPort: address.port,
+      ownedDirectory,
+      stop,
+    };
+  } catch (error) {
+    try { await stop(); } catch (cleanupError) {
+      throw Object.assign(new Error('Test startup and cleanup failed'), { errors: [error, cleanupError] });
+    }
+    throw error;
+  }
+}

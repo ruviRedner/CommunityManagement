@@ -2,15 +2,15 @@
   "name": "server-e2e",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
-  "implicitDependencies": ["server"],
+  "implicitDependencies": [
+    "server"
+  ],
   "targets": {
     "e2e": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{e2eProjectRoot}"],
-      "dependsOn": ["server:build", "server:serve"],
+      "executor": "nx:run-commands",
+      "cache": false,
       "options": {
-        "jestConfig": "apps/server-e2e/jest.config.cts",
-        "passWithNoTests": true
+        "command": "node node_modules/jest/bin/jest.js --config apps/server-e2e/jest.config.cjs --runInBand"
       }
     }
   }

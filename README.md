@@ -169,7 +169,7 @@ When `NODE_ENV=test`, the server requires `TEST_MONGODB_URI` and never falls bac
 
 The suffix check prevents common configuration mistakes; it is not a permissions boundary. For hosted databases, use separate test credentials restricted to the test database. No setup step seeds, deletes, or cleans any database.
 
-**The existing E2E harness is not yet isolated:** it starts ordinary `server:serve` and targets port 3000 by default. Do not run it against development or real data. Wiring it to a dedicated test server and repairing its dependencies/configuration belongs to M2.
+The automated backend tests own a disposable local MongoDB instance and never use the manual test URI above. See Automated tests below. Do not point automated tests at an existing database.
 
 For an explicitly authorized local test instance, after building the server:
 
@@ -211,6 +211,54 @@ Troubleshooting:
 - Missing/invalid API URL: check `apps/client/.env`, include `/api`, then restart Vite.
 - Unsupported runtime: select `.nvmrc` before dependency installation and verification.
 - Existing build/lint/E2E failures should be diagnosed separately; successful setup does not certify all application features.
+
+## Automated tests (M2)
+
+Use Node 22.23.5 and npm 10.9.9 from M1, then install the locked dependencies:
+
+```bash
+npm ci
+./node_modules/.bin/playwright install chromium
+```
+
+Chromium needs its supported OS libraries. If installation reports missing prerequisites, resolve those explicitly; the test commands do not install system packages.
+
+### Backend integration smoke tests
+
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --listTests --runInBand
+./node_modules/.bin/tsc -p apps/server-e2e/tsconfig.spec.json --noEmit
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+```
+
+Jest starts its own MongoDB 8.0.17 process on loopback with a temporary data directory, automatic port, and unique database ending in `_test`. It downloads the pinned binary on the first run and caches it in `node_modules/.cache/mongodb-binaries`. Network access and compatible OS libraries are required for that first download. `npm ci` does not download MongoDB because the project uses `mongodb-memory-server-core`.
+
+The harness replaces externally supplied `MONGODB_URI`, `TEST_MONGODB_URI`, and MongoMemoryServer settings before importing the application. It additionally guards MongoClient connections and checks the active database identity. It does not use a development server, external MongoDB, or fallback database. Startup failure fails the test; it never selects another endpoint.
+
+Tests cover the API greeting, an empty financial summary, and one synthetic member creation/read. They also verify isolation and cleanup after MongoDB startup failure, Nest application creation failure, and interrupted module compilation. Cleanup checks cover owned directories, processes, client connections, and ports. Teardown closes the application and only its owned MongoDB process and temporary resources. No `killPort` or external database cleanup is used. A standalone instance is sufficient here; future transaction tests may need a replica set.
+
+This in-process Nest harness applies the production API prefix and ValidationPipe settings. It does not certify all `main.ts` middleware or deployment behavior.
+
+### Mocked UI smoke test
+
+```bash
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+```
+
+Playwright starts a dedicated Vite server on `127.0.0.1:4201`, never reusing an existing server. An occupied port is an error. `BASE_URL` is not used. The server receives an explicit mock API URL, independent of client environment files. Browser HTTP/API requests are intercepted before navigation; unknown API and external HTTP requests are blocked and reported as failures. Service workers are disabled. This is HTTP/API interception, not a complete network sandbox; WebSocket traffic is not intercepted by these routes.
+
+The Chromium smoke test checks dashboard fixture totals, member navigation, and opening the add-member form. It requires no running backend or database and does not submit real writes. This is UI smoke coverage, not full-stack browser integration.
+
+### Reproducibility and quality checks
+
+Run each E2E command twice; each backend run starts empty and teardown asserts that its owned ports close. E2E targets are not cached. No-tests execution fails.
+
+```bash
+./node_modules/.bin/nx run-many -t build -p client,server --skip-nx-cache
+./node_modules/.bin/nx run-many -t lint -p client,server,client-e2e,server-e2e
+```
+
+Build the client with the M1 API configuration present. Test reports and traces may contain synthetic fixture data and should be treated as local diagnostic artifacts. Test failures are not a reason to enable server reuse, bypass isolation checks, or supply real database credentials.
 
 ## Core Financial Calculations
 
