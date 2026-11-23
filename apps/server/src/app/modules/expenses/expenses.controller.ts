@@ -1,3 +1,4 @@
+import { ParseMongoIdPipe } from '../../common/pipes/parse-mongo-id.pipe';
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import {
   ApiCreatedResponse,
@@ -40,7 +41,7 @@ export class ExpensesController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseMongoIdPipe) id: string) {
     return this.expensesService.remove(id);
   }
 }

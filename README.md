@@ -298,3 +298,49 @@ The MVP includes the main community-management flows:
 
 - GitHub: [ruviRedner](https://github.com/ruviRedner)
 - LinkedIn: [ruvi-redner-685008326](https://www.linkedin.com/in/ruvi-redner-685008326/)
+
+## API validation and error handling (M3)
+
+Creation requests retain the existing field lengths, phone formats, payer rules,
+and numeric amount minimum of 1. Required names, titles, notes and descriptions
+must contain a non-whitespace character. Optional member notes remain optional.
+Expense dates use ISO syntax, calendar and JavaScript Date compatibility validation: impossible dates are rejected;
+valid date-only values and ISO timestamps retain the existing JavaScript Date
+conversion and UTC persistence semantics, including zero-padded years below 1000.
+ISO formats that JavaScript Date cannot persist are rejected. Parser failures
+retain safe 400, 413 or 415 responses, including corrupt compression and unsupported
+charsets. No rounding or new monetary limits are applied.
+
+Payment and expense-deletion route IDs must be 24 hexadecimal characters.
+Malformed IDs return 400; well-formed missing record IDs retain their business
+404 messages. Validation failures happen before service execution.
+
+Errors retain the Nest statusCode/message contract, including safe validation
+message arrays and business 404 messages. Malformed JSON, malformed URL encoding,
+unknown property names and unmatched URLs are not echoed. Unexpected errors use
+an Internal server error response and log only a fixed event and numeric status;
+raw exceptions, request bodies, URLs and database diagnostics are not logged by
+the API filter. New DTO validation messages must be reviewed and added to the
+filter's allowlist to remain specific; unrecognized messages are safely generic.
+This HTTP boundary does not replace infrastructure/startup logging controls.
+
+M3 regression tests use the unchanged M2 owned temporary database harness.
+They compare API-visible records, guest timestamps, history and dashboard state
+before and after rejected requests, verify successful flows and date persistence,
+and exercise a database-free test application for error/log sanitization.
+No existing or externally configured database is used.
+
+With the pinned Node version and dependencies already installed:
+
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --runInBand --runTestsByPath apps/server-e2e/src/server/api-validation.spec.ts apps/server-e2e/src/server/api-errors.spec.ts
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+./node_modules/.bin/tsc -p apps/server-e2e/tsconfig.spec.json --noEmit
+./node_modules/.bin/nx run-many -t build -p client,server --skip-nx-cache
+./node_modules/.bin/nx run-many -t lint -p client,server,client-e2e,server-e2e --skip-nx-cache
+```
+
+Writes and their history entries remain nontransactional. A failure after a write
+can still leave persisted data; error sanitization does not imply rollback.

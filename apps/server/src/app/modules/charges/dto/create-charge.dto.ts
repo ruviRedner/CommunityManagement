@@ -6,6 +6,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
   Min,
   ValidateIf,
@@ -49,6 +50,7 @@ export class CreateChargeDto {
   })
   @IsString()
   @IsNotEmpty()
+  @Matches(/\S/, { message: '$property must contain non-whitespace characters' })
   @MaxLength(200)
   description!: string;
 }

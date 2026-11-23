@@ -1,3 +1,4 @@
+import { ParseMongoIdPipe } from '../../common/pipes/parse-mongo-id.pipe';
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -34,7 +35,7 @@ export class ChargesController {
   @ApiOperation({
     summary: 'Mark charge as paid',
   })
-  markAsPaid(@Param('id') chargeId: string) {
+  markAsPaid(@Param('id', ParseMongoIdPipe) chargeId: string) {
     return this.chargesService.markAsPaid(chargeId);
   }
 }
