@@ -1,3 +1,4 @@
+import { IsMoney } from '../../../common/validation/is-money.decorator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsIn,
@@ -40,6 +41,7 @@ export class CreateChargeDto {
     example: 180,
     minimum: 1,
   })
+  @IsMoney()
   @IsNumber()
   @Min(1)
   amount!: number;

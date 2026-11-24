@@ -1,3 +1,4 @@
+import { formatAmount } from '@community-management/shared-types';
 import { DeleteOutlined } from '@ant-design/icons';
 import type { Expense } from '@community-management/shared-types';
 import { Button, message, Popconfirm } from 'antd';
@@ -39,7 +40,7 @@ export const ExpenseCard = ({ expense }: ExpenseCardProps) => {
 
       <div className={styles.actions}>
         <strong className={styles.amount}>
-          ₪{expense.amount.toLocaleString('he-IL')}
+          {formatAmount(expense.amount)}
         </strong>
 
         <Popconfirm

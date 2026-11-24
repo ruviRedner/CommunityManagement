@@ -1,3 +1,9 @@
+import {
+  addAgorot,
+  amountToAgorot,
+  fromAgorot,
+  subtractAgorot,
+} from '@community-management/shared-types';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -6,12 +12,24 @@ import {
   CHARGE_STATUS,
   Charge,
   ChargeDocument,
+  type ChargeStatus,
 } from '../charges/schemas/charge.schema';
 import { Expense, ExpenseDocument } from '../expenses/schemas/expense.schema';
 import { Member, MemberDocument } from '../members/schemas/member.schema';
 
-interface SumResult {
-  total: number;
+// A fixed batch and projection bound memory independently of collection size.
+async function sumCursor(
+  cursor: AsyncIterable<{ amount: unknown }> & { close(): Promise<void> },
+): Promise<bigint> {
+  let total = BigInt(0);
+  try {
+    for await (const record of cursor) {
+      total = addAgorot(total, amountToAgorot(record.amount));
+    }
+    return total;
+  } finally {
+    await cursor.close();
+  }
 }
 
 export interface DashboardSummary {
@@ -36,48 +54,38 @@ export class DashboardService {
   ) {}
 
   async getSummary(): Promise<DashboardSummary> {
-    const [paidIncome, openDebts, expenses, membersCount] = await Promise.all([
-      this.sumCharges(CHARGE_STATUS.paid),
-      this.sumCharges(CHARGE_STATUS.pending),
-      this.sumExpenses(),
-      this.memberModel.countDocuments().exec(),
-    ]);
+    // Finish/close each scan before starting the next, including on rejection.
+    const paidIncome = await this.sumCharges(CHARGE_STATUS.paid);
+    const openDebts = await this.sumCharges(CHARGE_STATUS.pending);
+    const expenses = await this.sumExpenses();
+    const membersCount = await this.memberModel.countDocuments().exec();
 
     return {
-      balance: paidIncome - expenses,
-      openDebts,
-      paidIncome,
-      expenses,
+      balance: fromAgorot(subtractAgorot(paidIncome, expenses)),
+      openDebts: fromAgorot(openDebts),
+      paidIncome: fromAgorot(paidIncome),
+      expenses: fromAgorot(expenses),
       membersCount,
     };
   }
 
-  private async sumCharges(status: string): Promise<number> {
-    const [result] = await this.chargeModel.aggregate<SumResult>([
-      {
-        $match: { status },
-      },
-      {
-        $group: {
-          _id: null,
-          total: { $sum: '$amount' },
-        },
-      },
-    ]);
-
-    return result?.total ?? 0;
+  private sumCharges(status: ChargeStatus): Promise<bigint> {
+    return sumCursor(
+      this.chargeModel
+        .find({ status })
+        .select({ amount: 1, _id: 0 })
+        .lean()
+        .cursor({ batchSize: 100 }),
+    );
   }
 
-  private async sumExpenses(): Promise<number> {
-    const [result] = await this.expenseModel.aggregate<SumResult>([
-      {
-        $group: {
-          _id: null,
-          total: { $sum: '$amount' },
-        },
-      },
-    ]);
-
-    return result?.total ?? 0;
+  private sumExpenses(): Promise<bigint> {
+    return sumCursor(
+      this.expenseModel
+        .find()
+        .select({ amount: 1, _id: 0 })
+        .lean()
+        .cursor({ batchSize: 100 }),
+    );
   }
 }

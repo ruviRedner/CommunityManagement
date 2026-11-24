@@ -1,3 +1,4 @@
+import { formatAmount } from '@community-management/shared-types';
 import type { Charge } from '@community-management/shared-types';
 import { Button, Tag } from 'antd';
 
@@ -21,7 +22,7 @@ export const ChargeRow = ({ charge, isPaying, onPay }: ChargeRowProps) => {
       </div>
 
       <div className={styles.chargeActions}>
-        <strong>₪{charge.amount}</strong>
+        <strong>{formatAmount(charge.amount)}</strong>
 
         <Tag color={isPaid ? 'success' : 'warning'}>
           {isPaid ? 'שולם' : 'פתוח'}

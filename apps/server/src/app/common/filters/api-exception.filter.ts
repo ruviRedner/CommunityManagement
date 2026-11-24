@@ -19,7 +19,7 @@ const brotliFormatErrors = new Map(
 // Only application-owned messages may cross the response boundary. In particular,
 // whitelist validation errors contain attacker-controlled property names.
 const validationMessage =
-  /^(?:id|firstName|lastName|phone|notes|fullName|note|payerType|memberId|guestId|amount|description|title|expenseDate) (?:must be a string|should not be empty|must contain non-whitespace characters|must be a mongodb id|must be a valid ISO 8601 date string|must be a number conforming to the specified constraints|must not be less than 1|must be one of the following values: member, guest|must be shorter than or equal to (?:20|50|100|200|300|500) characters|must be a valid Israeli phone number)$/;
+  /^(?:id|firstName|lastName|phone|notes|fullName|note|payerType|memberId|guestId|amount|description|title|expenseDate) (?:must be a string|should not be empty|must contain non-whitespace characters|must be a mongodb id|must be a valid ISO 8601 date string|must be a number conforming to the specified constraints|must not be less than 1|must be one of the following values: member, guest|must be shorter than or equal to (?:20|50|100|200|300|500) characters|must be a valid Israeli phone number|must be between 1 and 999999999999\.99 with at most two decimal places)$/;
 const missingRecordMessages = new Set([
   'Member not found',
   'Guest not found',

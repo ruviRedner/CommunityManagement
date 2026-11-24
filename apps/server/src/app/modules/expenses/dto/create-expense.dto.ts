@@ -1,3 +1,4 @@
+import { IsMoney } from '../../../common/validation/is-money.decorator';
 import { ApiProperty } from '@nestjs/swagger';
 import {
   isDateString,
@@ -56,6 +57,7 @@ export class CreateExpenseDto {
     example: 250,
     minimum: 1,
   })
+  @IsMoney()
   @IsNumber()
   @Min(1)
   amount!: number;

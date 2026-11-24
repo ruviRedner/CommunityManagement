@@ -1,3 +1,4 @@
+import { formatMoney, formatAmount, trySumAmounts } from '@community-management/shared-types';
 import type { Charge, Member } from '@community-management/shared-types';
 import { Descriptions, Drawer, Empty, Tag } from 'antd';
 
@@ -22,11 +23,7 @@ export const MemberDetailsDrawer = ({
     (charge) => charge.memberId?._id === member._id,
   );
 
-  const openDebt = memberCharges.reduce(
-    (total, charge) =>
-      charge.status === 'pending' ? total + charge.amount : total,
-    0,
-  );
+  const openDebt = trySumAmounts(memberCharges.filter((charge) => charge.status === 'pending').map((charge) => charge.amount));
 
   return (
     <Drawer
@@ -52,7 +49,7 @@ export const MemberDetailsDrawer = ({
           {
             key: 'debt',
             label: 'חוב פתוח',
-            children: `₪${openDebt.toLocaleString('he-IL')}`,
+            children: formatMoney(openDebt),
           },
         ]}
       />
@@ -73,7 +70,7 @@ export const MemberDetailsDrawer = ({
               </div>
 
               <div className={styles.amount}>
-                <strong>₪{charge.amount}</strong>
+                <strong>{formatAmount(charge.amount)}</strong>
                 <Tag color={charge.status === 'paid' ? 'success' : 'warning'}>
                   {charge.status === 'paid' ? 'שולם' : 'פתוח'}
                 </Tag>

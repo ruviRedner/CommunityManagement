@@ -1,3 +1,4 @@
+import { formatMoney } from '@community-management/shared-types';
 import { DownOutlined } from '@ant-design/icons';
 import type { Charge, PayerType } from '@community-management/shared-types';
 import { Collapse, message, Tag } from 'antd';
@@ -13,7 +14,7 @@ interface MemberChargesCardProps {
   phone: string;
   note?: string;
   charges: Charge[];
-  totalPendingAmount: number;
+  totalPendingAmount: number | null;
 }
 
 export const MemberChargesCard = ({
@@ -50,7 +51,7 @@ export const MemberChargesCard = ({
       </div>
 
       <div className={styles.summary}>
-        <strong>₪{totalPendingAmount}</strong>
+        <strong>{formatMoney(totalPendingAmount)}</strong>
 
         <span>
           {hasMultipleCharges

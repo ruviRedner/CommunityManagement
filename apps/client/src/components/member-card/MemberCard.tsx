@@ -1,3 +1,4 @@
+import { formatMoney, MONEY_UNAVAILABLE } from '@community-management/shared-types';
 import { PhoneOutlined, UserOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 
@@ -6,7 +7,7 @@ import styles from './MemberCard.module.scss';
 interface MemberCardProps {
   fullName: string;
   phone: string;
-  openDebt: number;
+  openDebt: number | null;
   onDetails: () => void;
 }
 
@@ -16,7 +17,7 @@ export const MemberCard = ({
   openDebt,
   onDetails,
 }: MemberCardProps) => {
-  const hasOpenDebt = openDebt > 0;
+  const hasOpenDebt = openDebt !== null && openDebt > 0;
 
   return (
     <article className={styles.card}>
@@ -33,8 +34,8 @@ export const MemberCard = ({
         </span>
 
         <span className={hasOpenDebt ? styles.openDebt : styles.noDebt}>
-          {hasOpenDebt
-            ? `חוב פתוח: ₪${openDebt.toLocaleString('he-IL')}`
+          {openDebt === null ? MONEY_UNAVAILABLE : hasOpenDebt
+            ? `חוב פתוח: ${formatMoney(openDebt)}`
             : 'אין חוב פתוח'}
         </span>
       </div>

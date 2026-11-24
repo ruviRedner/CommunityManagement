@@ -24,6 +24,8 @@ export const MembersPage = () => {
     isError: isDebtsError,
   } = useMemberOpenDebts();
 
+  const hasUnsupportedDebt = Array.from(debtsByMember.values()).some((value) => value === null);
+
   const isPageLoading = isLoading || areDebtsLoading;
   const isPageError = isError || isDebtsError;
 
@@ -48,6 +50,8 @@ export const MembersPage = () => {
         />
       </div>
 
+      {hasUnsupportedDebt && <Alert title="חלק מנתוני החוב אינם זמינים — נתונים כספיים לא נתמכים" showIcon type="error" />}
+
       {isPageLoading && <Spin size="large" />}
 
       {isPageError && (
@@ -64,7 +68,7 @@ export const MembersPage = () => {
             <MemberCard
               fullName={`${member.firstName} ${member.lastName}`}
               key={member._id}
-              openDebt={debtsByMember.get(member._id) ?? 0}
+              openDebt={debtsByMember.get(member._id) ?? (debtsByMember.has(member._id) ? null : 0)}
               phone={member.phone}
               onDetails={() => setSelectedMember(member)}
             />

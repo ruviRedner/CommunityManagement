@@ -1,3 +1,4 @@
+import { trySumAmounts } from '@community-management/shared-types';
 import type { Charge, PayerType } from '@community-management/shared-types';
 
 export interface PayerChargeGroup {
@@ -7,7 +8,7 @@ export interface PayerChargeGroup {
   phone: string;
   note?: string;
   charges: Charge[];
-  totalPendingAmount: number;
+  totalPendingAmount: number | null;
 }
 
 const getPayerDetails = (charge: Charge) => {
@@ -43,11 +44,9 @@ export const groupChargesByPayer = (charges: Charge[]): PayerChargeGroup[] => {
 
     const groupKey = `${charge.payerType}-${payer.payerId}`;
     const existingGroup = groups.get(groupKey);
-    const pendingAmount = charge.status === 'pending' ? charge.amount : 0;
 
     if (existingGroup) {
       existingGroup.charges.push(charge);
-      existingGroup.totalPendingAmount += pendingAmount;
       return;
     }
 
@@ -55,9 +54,12 @@ export const groupChargesByPayer = (charges: Charge[]): PayerChargeGroup[] => {
       ...payer,
       payerType: charge.payerType,
       charges: [charge],
-      totalPendingAmount: pendingAmount,
+      totalPendingAmount: 0,
     });
   });
 
-  return Array.from(groups.values());
+  return Array.from(groups.values(), (group) => ({
+    ...group,
+    totalPendingAmount: trySumAmounts(group.charges.filter((charge) => charge.status === 'pending').map((charge) => charge.amount)),
+  }));
 };

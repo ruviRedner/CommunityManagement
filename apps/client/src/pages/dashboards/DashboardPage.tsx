@@ -1,3 +1,4 @@
+import { formatMoney } from '@community-management/shared-types';
 import {
   BankOutlined,
   DollarOutlined,
@@ -34,25 +35,25 @@ export const DashboardPage = () => {
     {
       key: 'balance',
       title: 'יתרה בקופה',
-      value: `₪${data.balance}`,
+      value: formatMoney(data.balance),
       icon: <BankOutlined />,
     },
     {
       key: 'debts',
       title: 'חובות פתוחים',
-      value: `₪${data.openDebts}`,
+      value: formatMoney(data.openDebts),
       icon: <WarningOutlined />,
     },
     {
       key: 'income',
       title: 'הכנסות ששולמו',
-      value: `₪${data.paidIncome}`,
+      value: formatMoney(data.paidIncome),
       icon: <WalletOutlined />,
     },
     {
       key: 'expenses',
       title: 'סה״כ הוצאות',
-      value: `₪${data.expenses.toLocaleString('he-IL')}`,
+      value: formatMoney(data.expenses),
       icon: <DollarOutlined />,
     },
     {

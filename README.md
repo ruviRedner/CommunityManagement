@@ -344,3 +344,54 @@ With the pinned Node version and dependencies already installed:
 
 Writes and their history entries remain nontransactional. A failure after a write
 can still leave persisted data; error sanitization does not imply rollback.
+
+## Monetary precision (M4)
+
+MongoDB `Number` storage and the public numeric shekel `amount` field remain
+unchanged. No `amountMinor` field, migration, read-time rewrite, or history
+rewrite is introduced. Stored numbers and JSON are still binary floating point;
+only supported application calculations are exact at agora precision.
+
+New amounts must be numbers between ₪1 and ₪999,999,999,999.99 inclusive, with
+at most two decimal places in the parsed number's canonical decimal spelling.
+The ceiling is a technical safety limit, not a business rule. Values such as
+`1.005`, `1.1 + 2.2` (which produces extra decimal digits), numeric strings, and
+out-of-range values are rejected without rounding. JSON parsing already removes
+lexical distinctions such as `12.340` versus `12.34`; discarded digits cannot be
+recovered by validation. Forms use the same rules without silently rounding or
+clamping invalid values. OCR suggestions must pass the same form validation.
+
+Shared helpers convert decimal digits into integer agorot and use checked BigInt
+arithmetic internally. Individual amounts and aggregate totals are checked;
+BigInt never enters the API or database. Zero totals and negative balances are
+supported, with the same absolute ceiling. Active UI displays consistently use
+`₪12`, `₪12.30`, `₪1,234.56`, `-₪12.30`, and `₪0`. Existing history descriptions
+and payment/deletion/history semantics are preserved verbatim.
+
+Dashboard sums stream projected amounts with cursor batches of 100 and explicit
+cursor closure, keeping application memory bounded. This transfers more data
+than MongoDB-side aggregation and is intended for course-MVP scale. Independent
+queries still do not provide a transactionally consistent snapshot during
+concurrent writes. No transaction or financial policy beyond precision changes.
+
+Existing unsupported values are never rounded, skipped, or replaced by zero.
+They cause dashboard calculation to return a sanitized error; lists remain
+unchanged and affected client totals/amounts show an explicit unavailable state.
+An overflowing aggregate also fails safely. Supported existing records are only
+read. Existing database contents have not been inspected; deployment may require
+a separately authorized data assessment and explicit remediation decisions.
+
+Financial verification uses only the unchanged M2-owned temporary database and
+mocked browser API. It checks Number storage, response units, unchanged history,
+no writes on invalid requests or reads, legacy incompatibility, overflow, cursor
+cleanup, and UI formatting/input behavior:
+
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --runInBand --runTestsByPath apps/server-e2e/src/server/money-primitives.spec.ts apps/server-e2e/src/server/money.spec.ts
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+./node_modules/.bin/tsc -p apps/server-e2e/tsconfig.spec.json --noEmit
+./node_modules/.bin/nx run-many -t build -p client,server --skip-nx-cache
+./node_modules/.bin/nx run-many -t lint -p client,server,client-e2e,server-e2e --skip-nx-cache
+```

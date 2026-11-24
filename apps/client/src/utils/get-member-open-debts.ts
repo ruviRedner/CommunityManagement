@@ -1,20 +1,32 @@
-import type { Charge } from '@community-management/shared-types';
+import {
+  addAgorot,
+  amountToAgorot,
+  fromAgorot,
+  type Charge,
+} from '@community-management/shared-types';
 
 export const getMemberOpenDebts = (
   charges: Charge[],
-): ReadonlyMap<string, number> => {
-  const debtsByMember = new Map<string, number>();
-
-  charges.forEach((charge) => {
-    if (charge.status !== 'pending' || !charge.memberId) {
-      return;
+): ReadonlyMap<string, number | null> => {
+  const unitsByMember = new Map<string, bigint | null>();
+  for (const charge of charges) {
+    if (charge.status !== 'pending' || !charge.memberId) continue;
+    const id = charge.memberId._id;
+    const current = unitsByMember.get(id);
+    if (current === null) continue;
+    try {
+      unitsByMember.set(
+        id,
+        addAgorot(current ?? BigInt(0), amountToAgorot(charge.amount)),
+      );
+    } catch {
+      unitsByMember.set(id, null);
     }
-
-    const memberId = charge.memberId._id;
-    const currentDebt = debtsByMember.get(memberId) ?? 0;
-
-    debtsByMember.set(memberId, currentDebt + charge.amount);
-  });
-
-  return debtsByMember;
+  }
+  return new Map(
+    Array.from(unitsByMember, ([id, units]) => [
+      id,
+      units === null ? null : fromAgorot(units),
+    ]),
+  );
 };

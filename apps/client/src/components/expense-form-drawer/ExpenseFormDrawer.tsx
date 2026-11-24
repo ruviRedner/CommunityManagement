@@ -1,3 +1,4 @@
+import { isMoneyAmount, MONEY_INPUT_ERROR } from '@community-management/shared-types';
 import type { CreateExpenseInput } from '@community-management/shared-types';
 import {
   Button,
@@ -113,12 +114,13 @@ export const ExpenseFormDrawer = ({
         <Form.Item
           label="סכום"
           name="amount"
-          rules={[{ required: true, message: 'יש להזין סכום' }]}
+          rules={[{ required: true, message: 'יש להזין סכום' }, { validator: (_rule, value: unknown) => isMoneyAmount(value) ? Promise.resolve() : Promise.reject(new Error(MONEY_INPUT_ERROR)) }]}
         >
           <InputNumber
             className={styles.fullWidth}
             inputMode="decimal"
-            min={1}
+            step={0.01}
+            changeOnBlur={false}
             prefix="₪"
           />
         </Form.Item>
