@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs';
 import { startTestApp } from '../support/test-setup';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { ChargeHistoryService } from '../../../server/src/app/modules/charges/services/charge-history.service';
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { ChargesService } from '../../../server/src/app/modules/charges/charges.service';
 
 function deferred() {
   let resolve!: () => void;
@@ -77,8 +79,9 @@ describe('payment idempotency through HTTP', () => {
   it('allows only one history call across 20 concurrent HTTP requests', async () => {
     const charge = await create();
     const spy = jest.spyOn(ChargeHistoryService.prototype, 'recordPaid');
+    const requests = Array.from({ length: 20 }, () => pay(charge._id));
     try {
-      const responses = await Promise.all(Array.from({ length: 20 }, () => pay(charge._id)));
+      const responses = await Promise.all(requests);
       for (const response of responses) {
         expect(response.status).toBe(200);
         expect(response.data).toEqual(responses[0].data);
@@ -88,43 +91,58 @@ describe('payment idempotency through HTTP', () => {
       const record = await stored(charge._id);
       expect(record?.paidAt.toISOString()).toBe(responses[0].data.paidAt);
       expect(record?.updatedAt.toISOString()).toBe(responses[0].data.updatedAt);
-    } finally { spy.mockRestore(); }
+    } finally { await Promise.allSettled(requests); spy.mockRestore(); }
   });
 
-  it.each([false, true])('retries never write history while the winner is paused (failure=%s)', async fail => {
+  it.each([false, true])('commits one payment after overlap (first attempt fails=%s)', async fail => {
     const charge = await create();
+    const before = await snapshot();
     const entered = deferred();
     const release = deferred();
     const original = ChargeHistoryService.prototype.recordPaid;
-    const spy = jest.spyOn(ChargeHistoryService.prototype, 'recordPaid').mockImplementation(async function (this: ChargeHistoryService, ...args) {
+    const spy = jest.spyOn(ChargeHistoryService.prototype, 'recordPaid').mockImplementationOnce(async function (this: ChargeHistoryService, ...args) {
       entered.resolve();
       await release.promise;
       if (fail) throw new Error('Synthetic private history diagnostic');
       return original.apply(this, args);
     });
+    const competitorEntered = deferred();
+    const originalPay = ChargesService.prototype.markAsPaid;
+    let calls = 0;
+    const payment = jest.spyOn(ChargesService.prototype, 'markAsPaid').mockImplementation(function (this: ChargesService, id) {
+      if (++calls > 1) competitorEntered.resolve();
+      return originalPay.call(this, id);
+    });
     const winner = pay(charge._id);
+    const requests = [winner];
     try {
-      // If the request fails before reaching the barrier, fail instead of hanging.
       await Promise.race([entered.promise, winner.then(() => { throw new Error('Winner did not reach history barrier'); })]);
-      const beforeRetries = await snapshot();
-      const responses = await Promise.all(Array.from({ length: 10 }, () => pay(charge._id)));
-      for (const response of responses) expect(response.status).toBe(200);
-      expect(await snapshot()).toEqual(beforeRetries);
-      expect(await history(charge._id)).toHaveLength(0);
-      expect(spy).toHaveBeenCalledTimes(1);
+      // Independent reads cannot see either uncommitted write.
+      expect(await snapshot()).toEqual(before);
+      requests.push(...Array.from({ length: 10 }, () => pay(charge._id)));
+      await Promise.race([
+        competitorEntered.promise,
+        Promise.all(requests.slice(1)).then(() => { throw new Error('No competitor reached the service'); }),
+      ]);
       release.resolve();
-      const result = await winner;
-      expect(result.status).toBe(fail ? 500 : 200);
-      if (fail) expect(result.data).toEqual({ statusCode: 500, message: 'Internal server error' });
-      else expect(result.data).toEqual(responses[0].data);
-      expect(await history(charge._id)).toHaveLength(fail ? 0 : 1);
+      const results = await Promise.all(requests);
+      expect(results[0].status).toBe(fail ? 500 : 200);
+      if (fail) expect(results[0].data).toEqual({ statusCode: 500, message: 'Internal server error' });
+      for (const result of results.slice(1)) {
+        expect(result.status).toBe(200);
+        expect(result.data).toEqual(results[1].data);
+      }
+      expect(await history(charge._id)).toHaveLength(1);
+      const record = await stored(charge._id);
+      expect(record?.paidAt.toISOString()).toBe(results[1].data.paidAt);
+      expect(record?.updatedAt.toISOString()).toBe(results[1].data.updatedAt);
       const final = await snapshot();
-      expect((await pay(charge._id)).status).toBe(200);
+      expect((await pay(charge._id)).data).toEqual(results[1].data);
       expect(await snapshot()).toEqual(final);
-      expect(spy).toHaveBeenCalledTimes(1);
     } finally {
       release.resolve();
-      await winner.catch(() => undefined);
+      await Promise.allSettled(requests);
+      payment.mockRestore();
       spy.mockRestore();
     }
   });

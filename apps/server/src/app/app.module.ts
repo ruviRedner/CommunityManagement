@@ -1,11 +1,11 @@
 import { APP_FILTER } from '@nestjs/core';
 import { ApiExceptionFilter } from './common/filters/api-exception.filter';
-import { Module } from '@nestjs/common';
+import { Module, OnApplicationBootstrap } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { MongooseModule } from '@nestjs/mongoose';
-import { mongo } from 'mongoose';
+import { MongooseModule, InjectConnection } from '@nestjs/mongoose';
+import { mongo, Connection } from 'mongoose';
 import { MembersModule } from './modules/members/members.module';
 import { ChargesModule } from './modules/charges/charges.module';
 import { GuestsModule } from './modules/guests/guests.module';
@@ -62,6 +62,9 @@ const databaseUri = (configService: ConfigService): string => {
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         uri: databaseUri(configService),
+        // Provision collections/indexes separately; startup must not mutate a database.
+        autoCreate: false,
+        autoIndex: false,
       }),
     }),
     MembersModule,
@@ -74,4 +77,19 @@ const databaseUri = (configService: ConfigService): string => {
   controllers: [AppController],
   providers: [AppService, { provide: APP_FILTER, useClass: ApiExceptionFilter }],
 })
-export class AppModule {}
+export class AppModule implements OnApplicationBootstrap {
+  constructor(@InjectConnection() private readonly connection: Connection) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    try {
+      // Read-only capability check: never initialize or modify database topology.
+      const hello = await this.connection.db?.admin().command({ hello: 1 });
+      if (!hello?.setName || hello.isWritablePrimary !== true ||
+          typeof hello.logicalSessionTimeoutMinutes !== 'number') {
+        throw new Error('Unsupported topology');
+      }
+    } catch {
+      throw new Error('Financial operations require a writable MongoDB replica set with session support.');
+    }
+  }
+}

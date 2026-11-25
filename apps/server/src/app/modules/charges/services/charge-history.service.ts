@@ -1,3 +1,4 @@
+import type { ClientSession } from 'mongoose';
 import { Injectable } from '@nestjs/common';
 
 import {
@@ -14,6 +15,7 @@ export class ChargeHistoryService {
   async recordCreated(
     charge: ChargeDocument,
     payerName: string,
+    session?: ClientSession,
   ): Promise<void> {
     await this.historyService.create({
       action: HISTORY_ACTION.chargeCreated,
@@ -25,10 +27,10 @@ export class ChargeHistoryService {
         amount: charge.amount,
         payerType: charge.payerType,
       },
-    });
+    }, session);
   }
 
-  async recordPaid(charge: ChargeDocument, payerName: string): Promise<void> {
+  async recordPaid(charge: ChargeDocument, payerName: string, session?: ClientSession): Promise<void> {
     await this.historyService.create({
       action: HISTORY_ACTION.chargePaid,
       title: 'חיוב סומן כשולם',
@@ -39,6 +41,6 @@ export class ChargeHistoryService {
         amount: charge.amount,
         paidAt: charge.paidAt,
       },
-    });
+    }, session);
   }
 }

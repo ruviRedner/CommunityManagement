@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { Connection, mongo } from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server-core';
+import { MongoMemoryServer, MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { existsSync } from 'node:fs';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -48,6 +48,8 @@ describe('owned backend test infrastructure', () => {
 
   it('uses a generated test database instead of external configuration', () => {
     expect(fixture.dbName).toMatch(/^community_[a-f0-9]+_test$/);
+    expect(fixture.replicaSetName).toMatch(/^rs_[a-f0-9]+$/);
+    expect(process.env.TEST_MONGODB_URI).toContain(`replicaSet=${fixture.replicaSetName}`);
     expect(process.env.MONGODB_URI).toBe('');
     expect(process.env.TEST_MONGODB_URI).toContain(`127.0.0.1:${fixture.databasePort}`);
   });
@@ -134,6 +136,26 @@ describe('failure-path resource ownership', () => {
     });
     await expect(startTestApp()).rejects.toThrow('Injected late MongoDB startup failure');
     expect(child).toBeDefined();
+    await expectOwnedResourcesRemoved();
+  });
+
+  it('cleans up after replica-set initialization rejects with an owned member running', async () => {
+    // Narrow access to the library's protected startup boundary for fault injection.
+    const startup = MongoMemoryReplSet.prototype as unknown as { initAllServers(): Promise<void> };
+    const original = startup.initAllServers;
+    jest.spyOn(startup, 'initAllServers').mockImplementationOnce(async function (this: MongoMemoryReplSet) {
+      await original.call(this);
+      throw new Error('Injected replica-set initialization failure');
+    });
+    await expect(startTestApp()).rejects.toThrow('Injected replica-set initialization failure');
+    expect(child).toBeDefined();
+    await expectOwnedResourcesRemoved();
+  });
+
+  it('rejects an owned standalone database with a sanitized startup error and cleans up', async () => {
+    await expect(startTestApp(undefined, 'standalone')).rejects.toThrow(
+      'Financial operations require a writable MongoDB replica set with session support.',
+    );
     await expectOwnedResourcesRemoved();
   });
 

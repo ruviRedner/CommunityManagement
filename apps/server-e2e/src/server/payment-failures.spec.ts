@@ -14,7 +14,7 @@ describe('payment failure boundaries', () => {
   let chargeId: string;
   const snapshot = () => Promise.all(['members', 'guests', 'charges', 'expenses', 'history']
     .map(name => db.collection(name).find().sort({ _id: 1 }).toArray()));
-  const pay = () => fixture.api.patch(`/api/charges/${chargeId}/pay`, undefined, { validateStatus: () => true });
+  const pay = () => fixture.api.patch(`/api/charges/${chargeId}/pay`, undefined, { validateStatus: () => true, timeout: 15000 });
   beforeAll(async () => {
     fixture = await startTestApp();
     const connection = connections.find(item => item.name === fixture.dbName && item.port === fixture.databasePort && item.host === '127.0.0.1');
@@ -49,7 +49,7 @@ describe('payment failure boundaries', () => {
       expect(update).toHaveBeenCalledWith(
         { _id: chargeId, status: 'pending' },
         { $set: { status: 'paid', paidAt: expect.any(Date) } },
-        { returnDocument: 'after' },
+        expect.objectContaining({ returnDocument: 'after', session: expect.anything() }),
       );
       expect(payer).not.toHaveBeenCalled();
       expect(history).not.toHaveBeenCalled();
@@ -59,7 +59,8 @@ describe('payment failure boundaries', () => {
     } finally { update.mockRestore(); payer.mockRestore(); history.mockRestore(); }
   });
 
-  it('does not retry payer lookup or history after a post-transition payer failure', async () => {
+  it('rolls back payment when payer lookup fails and allows a later retry', async () => {
+    const before = await snapshot();
     const query = memberModel.findById(new mongo.ObjectId());
     jest.spyOn(query, 'exec').mockRejectedValueOnce(new Error('Synthetic private payer diagnostic'));
     const payer = jest.spyOn(memberModel, 'findById').mockReturnValueOnce(query);
@@ -68,39 +69,37 @@ describe('payment failure boundaries', () => {
       const result = await pay();
       expect(result.status).toBe(500);
       expect(result.data).toEqual({ statusCode: 500, message: 'Internal server error' });
-      const record = await db.collection('charges').findOne({ _id: new mongo.ObjectId(chargeId) });
-      expect(record).toMatchObject({ status: 'paid', paidAt: expect.any(Date) });
-      const beforeRetry = await snapshot();
-      expect((await pay()).status).toBe(200);
-      expect(await snapshot()).toEqual(beforeRetry);
-      expect(payer).toHaveBeenCalledTimes(1);
+      expect(await snapshot()).toEqual(before);
       expect(history).not.toHaveBeenCalled();
-      expect(await db.collection('history').countDocuments({ action: 'charge_paid', entityId: chargeId })).toBe(0);
+      expect((await pay()).status).toBe(200);
+      expect(history).toHaveBeenCalledTimes(1);
+      expect(await db.collection('history').countDocuments({ action: 'charge_paid', entityId: chargeId })).toBe(1);
     } finally { payer.mockRestore(); history.mockRestore(); }
   });
 
-  it.each([false, true])('never repeats history after a history failure (persisted=%s)', async persisted => {
+  it.each([false, true])('rolls back payment and history on failure (history inserted=%s)', async inserted => {
+    const before = await snapshot();
     const original = ChargeHistoryService.prototype.recordPaid;
     const history = jest.spyOn(ChargeHistoryService.prototype, 'recordPaid').mockImplementationOnce(async function (this: ChargeHistoryService, ...args) {
-      if (persisted) await original.apply(this, args);
+      if (inserted) await original.apply(this, args);
       throw new Error('Synthetic private history diagnostic');
     });
     try {
       const result = await pay();
       expect(result.status).toBe(500);
       expect(result.data).toEqual({ statusCode: 500, message: 'Internal server error' });
+      expect(await snapshot()).toEqual(before);
+      const retries = Array.from({ length: 10 }, () => pay());
+      const results = await Promise.allSettled(retries);
+      for (const result of results) {
+        expect(result.status).toBe('fulfilled');
+        if (result.status === 'fulfilled') expect(result.value.status).toBe(200);
+      }
       const record = await db.collection('charges').findOne({ _id: new mongo.ObjectId(chargeId) });
       expect(record).toMatchObject({ status: 'paid', paidAt: expect.any(Date) });
-      const beforeRetries = await snapshot();
-      const retries = await Promise.all(Array.from({ length: 10 }, () => pay()));
-      for (const response of retries) {
-        expect(response.status).toBe(200);
-        expect(response.data.paidAt).toBe(record?.paidAt.toISOString());
-        expect(response.data.updatedAt).toBe(record?.updatedAt.toISOString());
-      }
-      expect(await snapshot()).toEqual(beforeRetries);
-      expect(history).toHaveBeenCalledTimes(1);
-      expect(await db.collection('history').countDocuments({ action: 'charge_paid', entityId: chargeId })).toBe(persisted ? 1 : 0);
+      const records = await db.collection('history').find({ action: 'charge_paid', entityId: chargeId }).toArray();
+      expect(records).toHaveLength(1);
+      expect(records[0].metadata.paidAt).toEqual(record?.paidAt);
     } finally { history.mockRestore(); }
   });
 });

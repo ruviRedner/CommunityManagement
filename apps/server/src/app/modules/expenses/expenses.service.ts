@@ -19,27 +19,29 @@ export class ExpensesService {
   ) {}
 
   async create(createExpenseDto: CreateExpenseDto): Promise<ExpenseDocument> {
-    const expense = new this.expenseModel({
-      ...createExpenseDto,
-      expenseDate: new Date(createExpenseDto.expenseDate),
-    });
+    return this.expenseModel.db.transaction(async (session) => {
+      const expense = new this.expenseModel({
+        ...createExpenseDto,
+        expenseDate: new Date(createExpenseDto.expenseDate),
+      });
 
-    const savedExpense = await expense.save();
+      const savedExpense = await expense.save({ session });
 
-    await this.historyService.create({
-      action: HISTORY_ACTION.expenseCreated,
-      title: 'נוספה הוצאה',
-      description: `נוספה הוצאה בסך ₪${savedExpense.amount} עבור ${savedExpense.title}`,
-      entityType: HISTORY_ENTITY_TYPE.expense,
-      entityId: String(savedExpense._id),
-      metadata: {
-        amount: savedExpense.amount,
-        description: savedExpense.description,
-        expenseDate: savedExpense.expenseDate,
-      },
-    });
+      await this.historyService.create({
+        action: HISTORY_ACTION.expenseCreated,
+        title: 'נוספה הוצאה',
+        description: `נוספה הוצאה בסך ₪${savedExpense.amount} עבור ${savedExpense.title}`,
+        entityType: HISTORY_ENTITY_TYPE.expense,
+        entityId: String(savedExpense._id),
+        metadata: {
+          amount: savedExpense.amount,
+          description: savedExpense.description,
+          expenseDate: savedExpense.expenseDate,
+        },
+      }, session);
 
-    return savedExpense;
+      return savedExpense;
+    }, { readPreference: 'primary', readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, maxCommitTimeMS: 10000 });
   }
 
   async findAll(): Promise<ExpenseDocument[]> {
@@ -50,22 +52,25 @@ export class ExpensesService {
   }
 
   async remove(id: string): Promise<void> {
-    const expense = await this.expenseModel.findByIdAndDelete(id).exec();
+    return this.expenseModel.db.transaction(async (session) => {
+      const expense = await this.expenseModel.findByIdAndDelete(id).session(session).exec();
 
-    if (!expense) {
-      throw new NotFoundException('ההוצאה לא נמצאה');
-    }
+      if (!expense) {
+        throw new NotFoundException('ההוצאה לא נמצאה');
+      }
 
-    await this.historyService.create({
-      action: HISTORY_ACTION.expenseDeleted,
-      entityType: HISTORY_ENTITY_TYPE.expense,
-      entityId: expense._id.toString(),
-      title: 'הוצאה נמחקה',
-      description: `${expense.title} — ₪${expense.amount}`,
-      metadata: {
-        amount: expense.amount,
-        title: expense.title,
-      },
-    });
+      await this.historyService.create({
+        action: HISTORY_ACTION.expenseDeleted,
+        entityType: HISTORY_ENTITY_TYPE.expense,
+        entityId: expense._id.toString(),
+        title: 'הוצאה נמחקה',
+        description: `${expense.title} — ₪${expense.amount}`,
+        metadata: {
+          amount: expense.amount,
+          title: expense.title,
+        },
+      }, session);
+    }, { readPreference: 'primary', readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, maxCommitTimeMS: 10000 });
   }
+
 }

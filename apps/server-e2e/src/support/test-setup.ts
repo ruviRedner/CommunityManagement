@@ -3,7 +3,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { Connection, mongo } from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server-core';
+import { MongoMemoryServer, MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import axios from 'axios';
 import { randomUUID } from 'node:crypto';
 import { resolve, join } from 'node:path';
@@ -11,10 +11,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import type { AddressInfo } from 'node:net';
 
-export async function startTestApp(afterDatabaseStart?: (port: number) => void) {
+export async function startTestApp(afterDatabaseStart?: (port: number) => void, topology: 'replicaSet' | 'standalone' = 'replicaSet') {
   const savedEnvironment = { ...process.env };
   const dbName = `community_${randomUUID().replace(/-/g, '')}_test`;
-  let database: MongoMemoryServer | undefined;
+  let database: MongoMemoryServer | MongoMemoryReplSet | undefined;
+  const replicaSetName = `rs_${randomUUID().replace(/-/g, '')}`;
   let app: INestApplication | undefined;
   let module: TestingModule | undefined;
   let ownedDirectory: string | undefined;
@@ -42,7 +43,14 @@ export async function startTestApp(afterDatabaseStart?: (port: number) => void) 
       for (const client of ownedClients) await attempt(() => client.close());
       let databaseStopped = !database;
       await attempt(async () => {
-        await database?.stop({ doCleanup: true, force: false });
+        const result = await database?.stop({ doCleanup: false, force: false });
+        if (database instanceof MongoMemoryReplSet && result === false) {
+          throw new Error('Owned replica set did not stop');
+        }
+        const servers = database instanceof MongoMemoryReplSet ? database.servers : database ? [database] : [];
+        for (const server of servers) {
+          if (server.instanceInfo) await server.cleanup({ doCleanup: true, force: false });
+        }
         databaseStopped = true;
       });
       // This exact directory was created by this invocation, never supplied by
@@ -66,16 +74,23 @@ export async function startTestApp(afterDatabaseStart?: (port: number) => void) 
     process.env.MONGODB_URI = '';
     process.env.TEST_MONGODB_URI = '';
     ownedDirectory = await mkdtemp(join(tmpdir(), 'community-e2e-'));
-    database = new MongoMemoryServer({
-      binary: {
-        version: '8.0.17',
-        downloadDir: resolve('node_modules/.cache/mongodb-binaries'),
-      },
-      instance: { ip: '127.0.0.1', dbName, dbPath: ownedDirectory },
-    });
+    const binary = {
+      version: '8.0.17',
+      downloadDir: resolve('node_modules/.cache/mongodb-binaries'),
+    };
+    database = topology === 'standalone'
+      ? new MongoMemoryServer({ binary, instance: { ip: '127.0.0.1', dbName, dbPath: ownedDirectory } })
+      : new MongoMemoryReplSet({
+          binary,
+          instanceOpts: [{ dbPath: ownedDirectory }],
+          replSet: { count: 1, ip: '127.0.0.1', dbName, name: replicaSetName, storageEngine: 'wiredTiger' },
+        });
     await database.start();
     const uri = database.getUri(dbName);
     const parsed = new URL(uri);
+    if (topology === 'replicaSet' && parsed.searchParams.get('replicaSet') !== replicaSetName) {
+      throw new Error('Unexpected owned replica set');
+    }
     if (parsed.hostname !== '127.0.0.1' || parsed.pathname !== `/${dbName}`) {
       throw new Error('Refusing a database not owned by this test suite');
     }
@@ -113,7 +128,17 @@ export async function startTestApp(afterDatabaseStart?: (port: number) => void) 
         connection.port !== databasePort) {
       throw new Error('Unexpected active database connection');
     }
+    const hello = await connection.db?.admin().command({ hello: 1 });
+    if (hello?.setName !== replicaSetName || hello.isWritablePrimary !== true) {
+      throw new Error('Unexpected active test replica set');
+    }
+    // Finish model/index initialization before concurrent transaction tests begin.
+    for (const model of Object.values(connection.models)) {
+      await model.createCollection();
+      await model.createIndexes();
+    }
     return {
+      replicaSetName,
       api: axios.create({ baseURL: `http://127.0.0.1:${address.port}`, proxy: false }),
       dbName,
       databasePort,

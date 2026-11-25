@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, ClientSession } from 'mongoose';
 
 import { HISTORY_RECORD_LIMIT } from './constants/history.constants';
 import type { CreateHistoryRecordInput } from './interfaces/create-history-record.interface';
@@ -18,10 +18,11 @@ export class HistoryService {
 
   async create(
     input: CreateHistoryRecordInput,
+    session?: ClientSession,
   ): Promise<HistoryRecordDocument> {
     const historyRecord = new this.historyModel(input);
 
-    return historyRecord.save();
+    return historyRecord.save({ session });
   }
 
   async findAll(): Promise<HistoryRecordDocument[]> {

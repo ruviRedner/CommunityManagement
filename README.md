@@ -80,7 +80,7 @@ community-management/
 
 - Node.js **22.23.5**, pinned in `.nvmrc` (supported range: Node 22.13 or newer within Node 22).
 - npm **10.9.9**, bundled with the pinned Node release (supported range: npm 10.x).
-- A running local MongoDB instance, or a dedicated development database with its own credentials.
+- A writable MongoDB replica set, or a dedicated replica-set development database with its own credentials. Standalone MongoDB is unsupported by M6.
 - Git.
 
 The pinned Node release satisfies the locked dependencies' declared Node requirements. Build/runtime verification is still required on your machine. No MongoDB installation or database reset is performed by these instructions.
@@ -135,7 +135,7 @@ The server loads `apps/server/.env`; Vite loads client environment files from `a
 
 ## Running the application
 
-Start local MongoDB separately, using only development data. Open two terminals at the repository root:
+Provision a local replica set separately, using only development data. The application does not initialize MongoDB or its topology. Open two terminals at the repository root:
 
 ```bash
 # Terminal 1: backend
@@ -231,11 +231,11 @@ Chromium needs its supported OS libraries. If installation reports missing prere
 ./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
 ```
 
-Jest starts its own MongoDB 8.0.17 process on loopback with a temporary data directory, automatic port, and unique database ending in `_test`. It downloads the pinned binary on the first run and caches it in `node_modules/.cache/mongodb-binaries`. Network access and compatible OS libraries are required for that first download. `npm ci` does not download MongoDB because the project uses `mongodb-memory-server-core`.
+Jest starts its own single-member MongoDB 8.0.17 replica set on loopback with a temporary data directory, automatic port, and unique database ending in `_test`. It downloads the pinned binary on the first run and caches it in `node_modules/.cache/mongodb-binaries`. Network access and compatible OS libraries are required for that first download. `npm ci` does not download MongoDB because the project uses `mongodb-memory-server-core`.
 
 The harness replaces externally supplied `MONGODB_URI`, `TEST_MONGODB_URI`, and MongoMemoryServer settings before importing the application. It additionally guards MongoClient connections and checks the active database identity. It does not use a development server, external MongoDB, or fallback database. Startup failure fails the test; it never selects another endpoint.
 
-Tests cover the API greeting, an empty financial summary, and one synthetic member creation/read. They also verify isolation and cleanup after MongoDB startup failure, Nest application creation failure, and interrupted module compilation. Cleanup checks cover owned directories, processes, client connections, and ports. Teardown closes the application and only its owned MongoDB process and temporary resources. No `killPort` or external database cleanup is used. A standalone instance is sufficient here; future transaction tests may need a replica set.
+Tests cover the API greeting, an empty financial summary, and one synthetic member creation/read. They also verify isolation and cleanup after MongoDB startup failure, Nest application creation failure, and interrupted module compilation. Cleanup checks cover owned directories, processes, client connections, and ports. Teardown closes the application and only its owned MongoDB process and temporary resources. No `killPort` or external database cleanup is used. The fixture uses a single-member replica set for financial transaction tests. A separately owned standalone instance is used only to verify safe startup rejection.
 
 This in-process Nest harness applies the production API prefix and ValidationPipe settings. It does not certify all `main.ts` middleware or deployment behavior.
 
@@ -342,8 +342,7 @@ With the pinned Node version and dependencies already installed:
 ./node_modules/.bin/nx run-many -t lint -p client,server,client-e2e,server-e2e --skip-nx-cache
 ```
 
-Writes and their history entries remain nontransactional. A failure after a write
-can still leave persisted data; error sanitization does not imply rollback.
+M6 makes financial writes and their history transactional. Nonfinancial member/guest creation remains nontransactional. Error sanitization alone does not establish whether a transaction committed.
 
 ## Monetary precision (M4)
 
@@ -396,7 +395,7 @@ cleanup, and UI formatting/input behavior:
 ./node_modules/.bin/nx run-many -t lint -p client,server,client-e2e,server-e2e --skip-nx-cache
 ```
 
-## Payment retries and concurrency (M5)
+## Payment retries and concurrency (M5, superseded failure semantics in M6)
 
 `PATCH /api/charges/:id/pay` atomically changes only a `pending` charge to
 `paid`. Only the request that wins that conditional update resolves the payer
@@ -406,7 +405,7 @@ return HTTP 200 with the existing document without changing `paidAt`,
 `updatedAt`, or history. Missing and malformed IDs retain their 404/400 behavior.
 Unsupported stored statuses fail safely without being overwritten.
 
-Payment and history are **not transactional** in M5. A crash, payer lookup
+Historical M5 behavior (replaced by M6 below): payment and history were **not transactional** in M5. A crash, payer lookup
 failure, or history failure after the payment update can leave a paid charge
 without history. An ambiguous write failure can also mean history persisted
 although the request returned 500. Retries never backfill history or repair
@@ -429,3 +428,83 @@ Run the focused tests and then the full backend suite twice:
 
 Run the frontend E2E, build, TypeScript, and lint checks documented above as well.
 Transactions or a durable recovery mechanism require a separately approved scope.
+
+## Transactional financial mutations (M6)
+
+Charge creation/payment and expense creation/deletion now use Mongoose
+`Connection.transaction` and the installed MongoDB driver's transaction retry
+behavior. All participating reads/writes and history inserts share the session;
+guest `lastUsedAt` participates in charge creation. Operations run sequentially
+inside each transaction. Transactions use primary reads, snapshot read concern,
+and majority write concern. `maxCommitTimeMS` is 10 seconds per commit command;
+the driver's default convenient-transaction retry window is 120 seconds, not an
+HTTP response deadline. Application transaction callbacks may execute again after
+an aborted attempt, so method invocation counts are not exactly-once guarantees.
+
+Successful response statuses/shapes, dates, numeric shekel amounts and history
+content remain unchanged. Only the pending-to-paid transition winner writes
+payment history in an attempt. Concurrent conflicts use driver retries; only one
+payment/history pair commits. Already-paid records remain unchanged, including
+legacy missing history. Retried creation POST requests are still separate
+operations and can create duplicates: transactions do not add request keys.
+Concurrent expense deletions retain one success and a 404 for the other caller.
+
+Ordinary pre-commit failures now roll back the financial record and history
+(including guest timestamps). Expense deletion history failure preserves the
+expense. A failed payment may be retried after rollback. A lost commit response
+can leave the caller uncertain even though both writes committed; a 500 does
+not universally mean rollback. The driver retries unknown commit results, not
+arbitrary application failures. Existing inconsistent data is not repaired.
+Dashboard reads still use separate queries, not a transactional snapshot.
+
+### Replica-set setup and deployment gate
+
+A writable replica set with session support is required. Startup runs a read-only
+`hello` capability check and returns a fixed safe failure for unsupported topology.
+There is no nontransactional fallback. Automatic Mongoose collection/index
+creation at startup is disabled: provision collections and existing schema indexes
+separately before deployment. No schema changes or migration are introduced.
+The test fixture explicitly provisions only its generated disposable database.
+
+For a fresh local development environment, an operator must separately provision
+a replica set named `community-dev` on the loopback endpoint shown in
+`apps/server/.env.example`, using a dedicated new data directory, then provision
+the application's collections/indexes. Do not run initialization against an
+existing database or reuse production data. A single-member set suffices for a
+course demo, but has no high availability; production should use an appropriately
+operated multi-member set. The example is configuration, not authorization to
+initialize or convert a database. Managed replica-set connection strings may
+already supply discovery settings; use the provider's documented configuration.
+
+Production deployment is NOT approved by this implementation. Actual topology,
+permissions and collection/index provisioning require a separate authorized
+operational check. Test on isolated staging data before cutover; avoid mixed
+M5/M6 writers because old instances can still produce partial writes. Transaction
+conflicts/retries increase latency; keep callbacks short. Database failover and
+multi-node durability are not established by single-member tests.
+
+Rolling back application code does not undo committed transactions and restores
+M5's partial-write risks. Topology conversion/rollback is a separate operational
+task. No existing records are rewritten, backfilled or cleaned up.
+
+### M6 verification
+
+The M2 harness owns the replica set, member process, random port, unique database
+and temporary directory. It clears externally supplied database settings and
+verifies the application connection and replica-set identity. Internal replica-set
+initialization is limited to the process it creates. Teardown stops owned members
+before deleting owned storage, including failed partial startup. Tests use raw
+collection snapshots, history records, controlled overlap, rollback injection,
+transient callback retries and simulated ambiguous commit results. Simulated
+acknowledgement failures do not reproduce every real network/failover scenario.
+
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --runInBand --runTestsByPath apps/server-e2e/src/server/financial-transactions.spec.ts apps/server-e2e/src/server/payment-idempotency.spec.ts apps/server-e2e/src/server/payment-failures.spec.ts apps/server-e2e/src/server/server.spec.ts
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run-many -t build -p client,server --skip-nx-cache
+./node_modules/.bin/tsc -p apps/server-e2e/tsconfig.spec.json --noEmit
+./node_modules/.bin/tsc -p apps/client/tsconfig.app.json --noEmit
+./node_modules/.bin/nx run-many -t lint -p client,server,client-e2e,server-e2e --skip-nx-cache
+```
