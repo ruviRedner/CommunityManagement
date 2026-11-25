@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
@@ -87,12 +87,9 @@ export class ChargesService {
 
   async markAsPaid(chargeId: string): Promise<ChargeDocument> {
     const charge = await this.chargeModel
-      .findByIdAndUpdate(
-        chargeId,
-        {
-          status: CHARGE_STATUS.paid,
-          paidAt: new Date(),
-        },
+      .findOneAndUpdate(
+        { _id: chargeId, status: CHARGE_STATUS.pending },
+        { $set: { status: CHARGE_STATUS.paid, paidAt: new Date() } },
         {
           returnDocument: 'after',
         },
@@ -100,9 +97,15 @@ export class ChargesService {
       .exec();
 
     if (!charge) {
-      throw new NotFoundException('Charge not found');
+      const existing = await this.chargeModel.findById(chargeId).exec();
+      if (!existing) throw new NotFoundException('Charge not found');
+      if (existing.status !== CHARGE_STATUS.paid) {
+        throw new InternalServerErrorException();
+      }
+      return existing;
     }
 
+    // Only the transition winner records history. These writes are not transactional.
     const payerName = await this.getPayerName(charge);
 
     await this.chargeHistoryService.recordPaid(charge, payerName);

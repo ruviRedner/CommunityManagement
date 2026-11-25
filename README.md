@@ -395,3 +395,37 @@ cleanup, and UI formatting/input behavior:
 ./node_modules/.bin/nx run-many -t build -p client,server --skip-nx-cache
 ./node_modules/.bin/nx run-many -t lint -p client,server,client-e2e,server-e2e --skip-nx-cache
 ```
+
+## Payment retries and concurrency (M5)
+
+`PATCH /api/charges/:id/pay` atomically changes only a `pending` charge to
+`paid`. Only the request that wins that conditional update resolves the payer
+and creates payment history. First payments retain the existing HTTP 200 charge
+response, amounts, history descriptions, and metadata. Already-paid charges
+return HTTP 200 with the existing document without changing `paidAt`,
+`updatedAt`, or history. Missing and malformed IDs retain their 404/400 behavior.
+Unsupported stored statuses fail safely without being overwritten.
+
+Payment and history are **not transactional** in M5. A crash, payer lookup
+failure, or history failure after the payment update can leave a paid charge
+without history. An ambiguous write failure can also mean history persisted
+although the request returned 500. Retries never backfill history or repair
+legacy payment records; they return the paid charge without another history
+attempt. A concurrent retry can succeed while the winning request is still
+writing history. Existing duplicates are not removed. The guarantee assumes no
+other writer resets a paid charge to pending; this is at-most-once history
+creation by this endpoint, not guaranteed exactly-once completion across failures.
+
+Tests use only M2-owned temporary MongoDB instances. They verify sequential and
+concurrent retries, controlled overlap with a paused winner, unchanged timestamps,
+raw history counts, financial totals, and failures before/after persistence.
+Run the focused tests and then the full backend suite twice:
+
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --runInBand --runTestsByPath apps/server-e2e/src/server/payment-idempotency.spec.ts apps/server-e2e/src/server/payment-failures.spec.ts
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+```
+
+Run the frontend E2E, build, TypeScript, and lint checks documented above as well.
+Transactions or a durable recovery mechanism require a separately approved scope.
