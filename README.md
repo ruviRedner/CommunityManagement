@@ -508,3 +508,68 @@ acknowledgement failures do not reproduce every real network/failover scenario.
 ./node_modules/.bin/tsc -p apps/client/tsconfig.app.json --noEmit
 ./node_modules/.bin/nx run-many -t lint -p client,server,client-e2e,server-e2e --skip-nx-cache
 ```
+
+## Guest charge workflow reliability (M7)
+
+The UI retains the existing two requests: `POST /guests`, then `POST /charges`.
+Guest name, phone and required note are validated against the existing backend
+rules before either request. Whitespace-only descriptions are rejected before
+creating a guest, and the M4 amount policy is unchanged. Values are not silently
+normalized or rounded.
+
+One synchronous form lock covers both requests. While submitting, fields and
+submission are disabled and the drawer cannot be dismissed with its close
+button, mask or Escape. This protects the active form, not other tabs or clients.
+
+After guest creation is acknowledged, the form keeps that guest's ID and switches
+to the existing-guest selection. A charge failure preserves amount/description;
+resubmitting uses the acknowledged ID without another guest POST. The retained
+guest remains selectable even when the recent-list refresh fails or omits it.
+Closing the settled form clears local recovery state. Selecting “new guest” again
+is a deliberate new creation, not a retry of the acknowledged guest.
+
+Both creation mutations explicitly disable automatic retries. Query refreshes
+run separately from acknowledged POST success; a refresh failure does not turn
+successful creation into a mutation failure. Guest-list errors have an explicit
+retry action and differ from a successful empty list. Successful charging also
+invalidates guest recency, reflecting M6's transactional `lastUsedAt` update.
+
+HTTP 400/404 rejection is distinguished from uncertain network/server outcomes.
+On an uncertain result, the UI does not claim nothing was saved and asks the user
+to check before retrying. The recent list contains only 20 guests: absence is not
+proof that creation failed. Retained IDs are local to the current form and are
+not durable recovery records.
+
+Navigating away invalidates pending UI completions. An acknowledged guest response
+after abandonment does not initiate a second POST; an already-issued charge
+request may still complete. Old completions cannot reset or close a newly opened
+form. Navigation and HTTP cancellation do not roll back server writes.
+
+Limitations remain explicit:
+- Guest creation/history is still nontransactional; history failure can leave a
+  guest despite HTTP 500.
+- Guest creation and charge creation are separate operations. A guest can remain
+  without a charge, and is never automatically deleted as compensation.
+- M6 still atomically commits charge/history/guest timestamp changes.
+- Lost responses, reloads, multiple tabs and deliberate retries can create
+  duplicate guests or charges. M7 does not provide exactly-once creation.
+- Phone/name matching is not used for deduplication. Schemas and APIs are unchanged.
+
+Regression tests use intercepted browser HTTP/API requests and the unchanged
+M2/M6-owned replica-set fixture. They cover validation, repeated submissions,
+dismissal/edit protection, acknowledged-ID recovery, list errors, ambiguous
+results, navigation during both stages, transaction rollback, and the existing
+guest-history partial-failure boundary. Run both complete suites twice:
+
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --runInBand --runTestsByPath apps/server-e2e/src/server/guest-workflow.spec.ts
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+```
+
+The M6 deployment gate remains in force. Existing review follow-ups—assertions
+outside failure callbacks, representative commit errors, awaited session cleanup,
+and deterministic DB-conflict coverage—remain future work; M7 does not change
+transaction or test-infrastructure behavior.

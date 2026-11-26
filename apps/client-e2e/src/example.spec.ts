@@ -124,8 +124,12 @@ test('fractional money agrees across dashboard, member details, charge groups an
   await expect(drawer.getByText('₪1.10', { exact: true })).toBeVisible();
   await expect(drawer.getByText('₪2.20', { exact: true })).toBeVisible();
   await navigateTo(page, 'charges');
-  await expect(page.getByText('₪3.30', { exact: true })).toBeVisible();
-  await page.getByText('בדיקה קהילה', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'חיובים', exact: true })).toBeVisible();
+  const chargeGroup = page.getByRole('button').filter({
+    has: page.getByText('בדיקה קהילה', { exact: true }),
+  });
+  await expect(chargeGroup.getByText('₪3.30', { exact: true })).toBeVisible();
+  await chargeGroup.click();
   await expect(page.getByText('₪1.10', { exact: true })).toBeVisible();
   await expect(page.getByText('₪2.20', { exact: true })).toBeVisible();
   await navigateTo(page, 'expenses');

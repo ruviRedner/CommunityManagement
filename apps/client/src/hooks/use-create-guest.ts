@@ -8,12 +8,14 @@ export const useCreateGuest = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    retry: false,
     mutationFn: createGuest,
-    onSuccess: async () => {
-      await invalidateQueryKeys(queryClient, [
+    onSuccess: () => {
+      // A refresh cannot turn an acknowledged creation into a failed mutation.
+      void invalidateQueryKeys(queryClient, [
         QUERY_KEYS.guests.all,
         QUERY_KEYS.history.all,
-      ]);
+      ]).catch(() => undefined);
     },
   });
 };

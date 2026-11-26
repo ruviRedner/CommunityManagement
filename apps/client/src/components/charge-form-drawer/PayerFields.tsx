@@ -16,6 +16,7 @@ interface PayerFieldsProps {
   guestOptions: SelectOption[];
   areMembersLoading: boolean;
   areGuestsLoading: boolean;
+  guestsFailed: boolean;
 }
 
 export const PayerFields = ({
@@ -24,6 +25,7 @@ export const PayerFields = ({
   guestOptions,
   areMembersLoading,
   areGuestsLoading,
+  guestsFailed,
 }: PayerFieldsProps) => {
   return (
     <>
@@ -64,6 +66,7 @@ export const PayerFields = ({
         >
           <Select
             loading={areGuestsLoading}
+            notFoundContent={guestsFailed ? 'לא ניתן לטעון אורחים' : areGuestsLoading ? 'טוען אורחים' : 'אין אורחים אחרונים'}
             options={guestOptions}
             placeholder="בחר אורח"
             showSearch={{ optionFilterProp: 'label' }}
@@ -76,7 +79,7 @@ export const PayerFields = ({
           <Form.Item
             label="שם האורח"
             name="guestName"
-            rules={[{ required: true, message: 'יש להזין שם אורח' }]}
+            rules={[{ required: true, whitespace: true, message: 'יש להזין שם אורח' }, { max: 100, message: 'שם האורח מוגבל ל־100 תווים' }]}
           >
             <Input maxLength={100} />
           </Form.Item>
@@ -84,15 +87,15 @@ export const PayerFields = ({
           <Form.Item
             label="טלפון"
             name="guestPhone"
-            rules={[{ required: true, message: 'יש להזין טלפון' }]}
+            rules={[{ required: true, message: 'יש להזין טלפון' }, { pattern: /^0\d{1,2}-?\d{7}$/, max: 20, message: 'יש להזין מספר טלפון ישראלי תקין' }]}
           >
-            <Input inputMode="tel" autoComplete="tel" />
+            <Input inputMode="tel" autoComplete="tel" maxLength={20} />
           </Form.Item>
 
           <Form.Item
             label="הערה"
             name="guestNote"
-            rules={[{ message: 'יש להזין הערה' }]}
+            rules={[{ required: true, whitespace: true, message: 'יש להזין הערה' }, { max: 300, message: 'ההערה מוגבלת ל־300 תווים' }]}
           >
             <Input.TextArea maxLength={300} rows={2} />
           </Form.Item>

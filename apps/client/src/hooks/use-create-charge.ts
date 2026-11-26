@@ -8,13 +8,16 @@ export const useCreateCharge = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    retry: false,
     mutationFn: createCharge,
-    onSuccess: async () => {
-      await invalidateQueryKeys(queryClient, [
+    onSuccess: () => {
+      // A refresh cannot turn an acknowledged creation into a failed mutation.
+      void invalidateQueryKeys(queryClient, [
         QUERY_KEYS.charges.all,
+        QUERY_KEYS.guests.all,
         QUERY_KEYS.dashboard.summary,
         QUERY_KEYS.history.all,
-      ]);
+      ]).catch(() => undefined);
     },
   });
 };
