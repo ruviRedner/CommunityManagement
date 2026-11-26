@@ -1,3 +1,5 @@
+import { useAuth } from '../providers/AuthProvider';
+import { LoginPage } from '../pages/login/LoginPage';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 
 import { APP_ROUTES } from '../constants/routes.constants';
@@ -8,9 +10,14 @@ import { HistoryPage } from '../pages/history/HistoryPage';
 import { MembersPage } from '../pages/members/MembersPage';
 import { ExpensesPage } from '../pages/expenses/ExpensesPage';
 
+function ProtectedLayout() {
+  const { state } = useAuth();
+  return state === 'authenticated' ? <MobileAppLayout /> : <LoginPage />;
+}
+
 export const appRouter = createBrowserRouter([
   {
-    element: <MobileAppLayout />,
+    element: <ProtectedLayout />,
     children: [
       {
         path: APP_ROUTES.dashboard,

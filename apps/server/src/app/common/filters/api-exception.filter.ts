@@ -99,6 +99,9 @@ export class ApiExceptionFilter implements ExceptionFilter {
       )
         status = 415;
     }
+    if (status === 401) message = 'Unauthorized';
+    if (status === 403) message = 'Forbidden';
+    if (status === 429) message = 'Too Many Requests';
     if (status === 413) message = 'Payload Too Large';
     if (status === 415) message = 'Unsupported Media Type';
     if (status >= 500) {
@@ -109,6 +112,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const adapter = this.adapterHost.httpAdapter;
     const response = host.switchToHttp().getResponse();
     if (!adapter.isHeadersSent(response)) {
+      if (status === 429) adapter.setHeader(response, 'Retry-After', '900');
       adapter.reply(
         response,
         { statusCode: status, message, ...(error ? { error } : {}) },

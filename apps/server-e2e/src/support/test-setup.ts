@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { Connection, mongo } from 'mongoose';
@@ -71,6 +71,13 @@ export async function startTestApp(afterDatabaseStart?: (port: number) => void, 
       if (key.startsWith('MONGOMS_')) delete process.env[key];
     }
     process.env.NODE_ENV = 'test';
+    process.env.ADMIN_USERNAME = `test_${randomUUID().replace(/-/g, '')}`;
+    const password = randomUUID() + randomUUID();
+    // eslint-disable-next-line @nx/enforce-module-boundaries
+    const { hashPassword } = await import('../../../server/src/app/modules/auth/password.js');
+    process.env.ADMIN_PASSWORD_HASH = await hashPassword(password);
+    process.env.APP_ORIGIN = 'http://127.0.0.1:4201';
+    process.env.AUTH_ALLOW_INSECURE_COOKIE = 'true';
     process.env.MONGODB_URI = '';
     process.env.TEST_MONGODB_URI = '';
     ownedDirectory = await mkdtemp(join(tmpdir(), 'community-e2e-'));
@@ -117,10 +124,9 @@ export async function startTestApp(afterDatabaseStart?: (port: number) => void, 
     const { AppModule } = await import('../../../server/src/app/app.module.js');
     module = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = module.createNestApplication({ logger: false });
-    app.setGlobalPrefix('api');
-    app.useGlobalPipes(new ValidationPipe({
-      transform: true, whitelist: true, forbidNonWhitelisted: true,
-    }));
+    // eslint-disable-next-line @nx/enforce-module-boundaries
+    const { configureApp } = await import('../../../server/src/configure-app.js');
+    configureApp(app);
     await app.listen(0, '127.0.0.1');
     const address = app.getHttpServer().address() as AddressInfo;
     const connection = app.get<Connection>(getConnectionToken());
@@ -137,9 +143,17 @@ export async function startTestApp(afterDatabaseStart?: (port: number) => void, 
       await model.createCollection();
       await model.createIndexes();
     }
+    const anonymous = axios.create({ baseURL: `http://127.0.0.1:${address.port}`, proxy: false });
+    const loginHeaders = { Origin: process.env.APP_ORIGIN, 'X-Requested-With': 'CommunityManagement' };
+    const credentials = { username: process.env.ADMIN_USERNAME, password };
+    const login = await anonymous.post('/api/auth/login', credentials, { headers: loginHeaders });
+    const cookie = login.headers['set-cookie']?.[0]?.split(';')[0];
+    if (!cookie || typeof login.data.csrfToken !== 'string') throw new Error('Owned test authentication failed');
     return {
+      anonymous, credentials, loginHeaders, cookie, csrfToken: login.data.csrfToken,
+      app,
       replicaSetName,
-      api: axios.create({ baseURL: `http://127.0.0.1:${address.port}`, proxy: false }),
+      api: axios.create({ baseURL: `http://127.0.0.1:${address.port}`, proxy: false, headers: { ...loginHeaders, Cookie: cookie, 'X-CSRF-Token': login.data.csrfToken } }),
       dbName,
       databasePort,
       httpPort: address.port,

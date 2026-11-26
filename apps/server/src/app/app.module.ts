@@ -1,3 +1,5 @@
+import { AuthModule } from './modules/auth/auth.module';
+import { validateAuthEnvironment } from './modules/auth/auth.config';
 import { APP_FILTER } from '@nestjs/core';
 import { ApiExceptionFilter } from './common/filters/api-exception.filter';
 import { Module, OnApplicationBootstrap } from '@nestjs/common';
@@ -60,13 +62,17 @@ const databaseUri = (configService: ConfigService): string => {
     }),
     MongooseModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
+      useFactory: (configService: ConfigService) => {
+        validateAuthEnvironment(Object.fromEntries(['NODE_ENV', 'ADMIN_USERNAME', 'ADMIN_PASSWORD_HASH', 'APP_ORIGIN', 'AUTH_ALLOW_INSECURE_COOKIE'].map(key => [key, configService.get(key)])));
+        return ({
         uri: databaseUri(configService),
         // Provision collections/indexes separately; startup must not mutate a database.
         autoCreate: false,
         autoIndex: false,
-      }),
+      });
+      },
     }),
+    AuthModule,
     MembersModule,
     ChargesModule,
     GuestsModule,

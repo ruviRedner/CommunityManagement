@@ -1,3 +1,4 @@
+import { mockAuthenticatedSession } from './support/auth';
 import { test as base, expect, type Page } from '@playwright/test';
 
 const guest = { _id: '507f1f77bcf86cd799439031', fullName: 'אורח בדיקה', phone: '050-1234567', note: 'הערת בדיקה', lastUsedAt: '2026-01-01T00:00:00.000Z', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
@@ -20,6 +21,7 @@ const test = base.extend<{ api: ApiState }>({
     const { unexpected, errors } = api;
     page.on('pageerror', error => errors.push(error.message));
     await context.route('**/*', async route => {
+      if (await mockAuthenticatedSession(route)) return;
       const request = route.request();
       const url = new URL(request.url());
       if (url.origin === 'http://127.0.0.1:4201' && !url.pathname.startsWith('/api')) {

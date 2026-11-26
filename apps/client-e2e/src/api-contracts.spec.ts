@@ -1,3 +1,4 @@
+import { mockAuthenticatedSession } from './support/auth';
 import { test, expect } from '@playwright/test';
 import type { Charge } from '@community-management/shared-types';
 
@@ -8,6 +9,7 @@ test('history renders all known actions, unknown actions and unavailable dates s
   const unexpected: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await context.route('**/*', async route => {
+      if (await mockAuthenticatedSession(route)) return;
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4201' && !url.pathname.startsWith('/api')) return route.continue();
     if (url.origin === 'http://127.0.0.1:39999' && route.request().method() === 'GET') {
@@ -39,6 +41,7 @@ for (const { failed, label } of [{ failed: false, label: 'empty list' }, { faile
   test(`history ${label} is explicit`, async ({ page, context }) => {
     const unexpected: string[] = [];
     await context.route('**/*', async route => {
+      if (await mockAuthenticatedSession(route)) return;
       const url = new URL(route.request().url());
       if (url.origin === 'http://127.0.0.1:4201' && !url.pathname.startsWith('/api')) return route.continue();
       if (url.origin === 'http://127.0.0.1:39999' && route.request().method() === 'GET') {
@@ -68,6 +71,7 @@ test('unresolved payers remain separate and visible with checked amounts and pay
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await context.route('**/*', async route => {
+      if (await mockAuthenticatedSession(route)) return;
     const url = new URL(route.request().url());
     if (url.origin === 'http://127.0.0.1:4201' && !url.pathname.startsWith('/api')) return route.continue();
     if (url.origin === 'http://127.0.0.1:39999') {

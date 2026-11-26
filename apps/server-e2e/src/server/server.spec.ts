@@ -53,6 +53,10 @@ describe('owned backend test infrastructure', () => {
     expect(process.env.MONGODB_URI).toBe('');
     expect(process.env.TEST_MONGODB_URI).toContain(`127.0.0.1:${fixture.databasePort}`);
   });
+  it('authenticates through HTTP without permitting anonymous access', async () => {
+    expect((await fixture.anonymous.get('/api', { validateStatus: () => true })).status).toBe(401);
+    expect((await fixture.api.get('/api/auth/session')).data.username).toBe(fixture.credentials.username);
+  });
   it('serves the API greeting', async () => {
     const response = await fixture.api.get('/api');
     expect(response.status).toBe(200);
@@ -195,6 +199,18 @@ describe('failure-path resource ownership', () => {
     expect(connectedClient).toBeDefined();
     expect(closeSpy.mock.contexts).toContain(connectedClient);
     await expectOwnedResourcesRemoved();
+  });
+
+  it('cleans owned resources when fixture HTTP authentication fails', async () => {
+    // Failure injection only; normal fixtures always authenticate through real HTTP.
+    // eslint-disable-next-line @nx/enforce-module-boundaries
+    const { AuthService } = await import('../../../server/src/app/modules/auth/auth.service.js');
+    jest.spyOn(AuthService.prototype, 'login').mockRejectedValueOnce(new Error('Injected test login failure'));
+    const before = { ...process.env };
+    await expect(startTestApp()).rejects.toThrow('Request failed with status code 500');
+    await expectOwnedResourcesRemoved();
+    expect(closeSpy).toHaveBeenCalled();
+    expect({ ...process.env }).toEqual(before);
   });
 
   it('preserves unrelated temporary data and restores configuration on failure', async () => {

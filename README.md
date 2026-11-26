@@ -603,3 +603,87 @@ Contract regressions:
 The HTTP tests use only the existing suite-owned replica set; browser tests mock
 API requests. No existing database is required. The M6 production deployment
 prerequisites and M7 creation-retry limitations remain unchanged.
+
+## Single-administrator authentication (M9)
+
+All controller routes require an administrator session except `POST /api/auth/login`.
+Swagger middleware registration is removed (including JSON/YAML documents).
+Authentication is registered through `APP_GUARD`, independent of the main bootstrap.
+Business response shapes, database schemas, checked money, and transactions are unchanged.
+Anonymous requests now receive 401; authenticated mutations without CSRF protection
+receive 403. Parser errors can precede guards without executing protected handlers.
+
+Configure server-only `NODE_ENV`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, and
+`APP_ORIGIN`. Missing/invalid authentication settings are rejected in the Mongoose
+configuration factory before any application database connection. No user/session
+collections or indexes are created. Never place credentials in VITE_* variables.
+Generate a hash offline with the pinned Node version:
+```bash
+node tools/hash-admin-password.mjs
+```
+This requires an interactive terminal, hides input, and accepts no password arguments
+or piped input. Use a strong unique 12–128-character passphrase; passwords are not
+trimmed or normalized. Store the emitted hash as a secret. The fixed scrypt format
+uses N=32768, r=8, p=3, a random 16-byte salt, and a 32-byte key. Verification is
+asynchronous with timing-safe derived-key comparison; HTTP timing is not guaranteed
+constant. Credential changes require a backend restart.
+
+Production requires `NODE_ENV=production`, an exact HTTPS `APP_ORIGIN` without a
+trailing slash, and secure cookies (the default). For explicit loopback development
+or isolated tests only, set `AUTH_ALLOW_INSECURE_COOKIE=true`; use the same hostname
+for frontend and API, never mix localhost with 127.0.0.1. The examples intentionally
+contain no working credentials. Cookies are HttpOnly, SameSite=Strict, Path=/, with
+no Domain. Production uses `__Host-community_session`. Logout clears the same cookie.
+
+`POST /api/auth/login` requires JSON, an exact matching Origin, and
+`X-Requested-With: CommunityManagement`; success is 200 with a cookie and
+`{ username, csrfToken, expiresAt }`. The cookie value is never returned in JSON.
+`GET /api/auth/session` returns that same session description or 401.
+`POST /api/auth/logout` revokes the session and returns 204; expired sessions return
+401. Every authenticated mutation requires matching Origin and `X-CSRF-Token`.
+Non-browser callers must supply these headers too. CORS allows only APP_ORIGIN;
+CORS is not an authentication substitute. Responses use Cache-Control: no-store.
+
+Sessions use random 32-byte opaque tokens, with SHA-256 lookup digests held only in
+bounded process memory. They expire absolutely after one hour, without sliding
+renewal. At most 20 sessions are retained; the oldest is evicted at capacity. Login
+rotates a supplied valid session. Invalid/duplicate cookies fail closed. Login is
+limited to five attempts per socket peer and thirty globally per fifteen minutes,
+with at most two simultaneous password calculations and no hashing queue. IP state
+is bounded at 1024 entries; new entries fail closed at capacity. Expired entries
+are pruned on requests. Forwarded IP headers are not trusted. 429 includes a
+conservative Retry-After of 900 seconds, including capacity rejection.
+
+The frontend gates all community queries, stores CSRF only in memory, and never
+stores session credentials in web storage. Authentication generations invalidate
+late responses and stale 401s; query clients are replaced across boundaries.
+Focus revalidates active sessions; credential-free BroadcastChannel notifications
+hide data in other open tabs on logout. Unsupported BroadcastChannel environments
+still revalidate on focus. Network logout failure hides local data but explicitly
+does not claim server revocation. No financial/creation request is replayed after
+login. Already-authorized in-flight server operations may finish after logout.
+
+Deployment restrictions:
+- Exactly one backend process/worker/replica. Restart logs everyone out and resets
+  rate limits. Multiple replicas require a separately designed shared store.
+- Use HTTPS and preferably one origin with /api reverse-proxied to the backend.
+- The proxy must not cache protected responses or log passwords, cookies, tokens,
+  hashes, or request bodies. Forwarded headers do not change cookie security.
+- Behind a proxy, socket-peer limiting can group all clients together. Global
+  throttling deliberately favors this single-admin MVP and can deny login during
+  an attack. Public deployment needs separate proxy/rate-limit review.
+- No MFA, recovery, registration, multi-user permissions, or durable session store.
+- Existing M6 database-topology/provisioning deployment prerequisites still apply.
+
+Tests use real HTTP login with generated credentials in the M2/M6-owned fixture;
+no guard override or environment authentication bypass exists. Browser suites mock
+HTTP session/login responses while retaining application route protection.
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --runInBand --runTestsByPath apps/server-e2e/src/server/auth-service.spec.ts apps/server-e2e/src/server/auth.spec.ts
+./node_modules/.bin/playwright test --config apps/client-e2e/playwright.config.mts apps/client-e2e/src/auth.spec.ts
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+```
+Run complete suites twice before approval. The existing frontend E2E native
+CommonJS/import.meta type-check limitation remains; use the documented ES module
+command-line override without changing its configuration.

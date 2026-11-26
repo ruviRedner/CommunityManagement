@@ -1,13 +1,12 @@
 import { PropsWithChildren } from 'react';
-import { QueryClientProvider } from '@tanstack/react-query';
 import { ConfigProvider } from 'antd';
 import heIL from 'antd/locale/he_IL';
 
-import { queryClient } from './query-client';
+import { AuthProvider } from './AuthProvider';
 
 export const AppProviders = ({ children }: PropsWithChildren) => {
   return (
-    <QueryClientProvider client={queryClient}>
+    <AuthProvider>
       <ConfigProvider
         direction="rtl"
         locale={heIL}
@@ -22,6 +21,6 @@ export const AppProviders = ({ children }: PropsWithChildren) => {
       >
         {children}
       </ConfigProvider>
-    </QueryClientProvider>
+    </AuthProvider>
   );
 };

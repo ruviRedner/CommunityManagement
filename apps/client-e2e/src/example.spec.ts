@@ -1,3 +1,4 @@
+import { mockAuthenticatedSession } from './support/auth';
 import { test, expect, type Page } from '@playwright/test';
 import type { DashboardSummary, Member } from '@community-management/shared-types';
 
@@ -15,6 +16,7 @@ test('dashboard, member navigation and add-member form work with mocked data', a
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await context.route('**/*', async route => {
+      if (await mockAuthenticatedSession(route)) return;
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin === 'http://127.0.0.1:39999') {
@@ -69,6 +71,7 @@ async function mockFinancialApi(context: import('@playwright/test').BrowserConte
   const unexpected: string[] = [];
   const posts: { path: string; body: Record<string, unknown> }[] = [];
   await context.route('**/*', async route => {
+      if (await mockAuthenticatedSession(route)) return;
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin === 'http://127.0.0.1:39999') {
