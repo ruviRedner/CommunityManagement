@@ -573,3 +573,33 @@ The M6 deployment gate remains in force. Existing review follow-ups—assertions
 outside failure callbacks, representative commit errors, awaited session cleanup,
 and deterministic DB-conflict coverage—remain future work; M7 does not change
 transaction or test-infrastructure behavior.
+
+## API wire contracts and history (M8)
+
+`GET /charges` returns populated payer summaries (or null for missing references).
+`POST /charges` and `PATCH /charges/:id/pay` return unpopulated string IDs/null;
+these use `ChargeMutationResponse`, separate from the populated `Charge` type.
+No response fields, statuses, routes, schemas or stored records are transformed.
+Member notes may be null; omitted notes retain the existing empty-string default.
+
+History recognizes all six current actions, including `expense_deleted`. Read
+responses remain tolerant of unknown action/entity values and opaque Mixed
+metadata. TypeScript types are not runtime JSON validation. The UI preserves
+stored titles/descriptions, uses a neutral icon for unknown actions, and labels
+missing/invalid dates as unavailable. The history list contains up to 100 records.
+
+Charges whose selected payer cannot be populated remain visible as individual
+unavailable-payer cards keyed by charge ID. No identity is inferred, and unrelated
+charges are not merged. Existing checked monetary arithmetic and payment behavior
+remain unchanged. Missing payer identities cannot be recovered from populated
+null references. This is not a data migration or a general response validator.
+
+Contract regressions:
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --runInBand --runTestsByPath apps/server-e2e/src/server/api-contracts.spec.ts apps/server-e2e/src/server/api-contract-types.spec.ts
+./node_modules/.bin/tsc -p apps/server-e2e/tsconfig.spec.json --noEmit
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+```
+The HTTP tests use only the existing suite-owned replica set; browser tests mock
+API requests. No existing database is required. The M6 production deployment
+prerequisites and M7 creation-retry limitations remain unchanged.

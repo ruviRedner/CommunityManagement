@@ -21,7 +21,7 @@ const getPayerDetails = (charge: Charge) => {
     };
   }
 
-  if (charge.memberId) {
+  if (charge.payerType === 'member' && charge.memberId) {
     return {
       payerId: charge.memberId._id,
       payerName: `${charge.memberId.firstName} ${charge.memberId.lastName}`,
@@ -36,11 +36,12 @@ export const groupChargesByPayer = (charges: Charge[]): PayerChargeGroup[] => {
   const groups = new Map<string, PayerChargeGroup>();
 
   charges.forEach((charge) => {
-    const payer = getPayerDetails(charge);
-
-    if (!payer) {
-      return;
-    }
+    const payer = getPayerDetails(charge) ?? {
+      // Population loses the original missing reference: never invent a shared payer.
+      payerId: `unresolved-charge:${charge._id}`,
+      payerName: 'פרטי משלם לא זמינים',
+      phone: '',
+    };
 
     const groupKey = `${charge.payerType}-${payer.payerId}`;
     const existingGroup = groups.get(groupKey);

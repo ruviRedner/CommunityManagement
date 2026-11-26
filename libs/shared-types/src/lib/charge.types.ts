@@ -30,3 +30,9 @@ export interface CreateChargeInput {
   amount: number;
   description: string;
 }
+
+/** POST /charges and PATCH /charges/:id/pay return unpopulated IDs. */
+export interface ChargeMutationResponse extends Omit<Charge, 'memberId' | 'guestId'> {
+  memberId: string | null;
+  guestId: string | null;
+}

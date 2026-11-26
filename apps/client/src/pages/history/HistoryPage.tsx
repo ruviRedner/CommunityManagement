@@ -7,6 +7,12 @@ import styles from './HistoryPage.module.scss';
 
 const { Title, Text } = Typography;
 
+const formatHistoryDate = (value: string | null | undefined): string => {
+  if (!value) return 'תאריך לא זמין';
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toLocaleString('he-IL') : 'תאריך לא זמין';
+};
+
 export const HistoryPage = () => {
   const { data: history = [], isLoading, isError } = useHistory();
 
@@ -17,7 +23,7 @@ export const HistoryPage = () => {
           היסטוריה
         </Title>
 
-        <Text type="secondary">כל הפעולות שבוצעו במערכת</Text>
+        <Text type="secondary">עד 100 הפעולות האחרונות במערכת</Text>
       </div>
 
       {isLoading && <Spin size="large" />}
@@ -34,7 +40,7 @@ export const HistoryPage = () => {
         <div className={styles.list}>
           {history.map((record) => (
             <HistoryItem
-              date={new Date(record.createdAt).toLocaleString('he-IL')}
+              date={formatHistoryDate(record.createdAt)}
               description={record.description}
               icon={getHistoryIcon(record.action)}
               key={record._id}

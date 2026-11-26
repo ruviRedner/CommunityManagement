@@ -1,5 +1,7 @@
 import {
   CheckCircleOutlined,
+  DeleteOutlined,
+  HistoryOutlined,
   DollarOutlined,
   PlusOutlined,
   UserAddOutlined,
@@ -8,13 +10,14 @@ import {
 
 import type { HistoryAction } from '@community-management/shared-types';
 import type { ReactNode } from 'react';
-export const getHistoryIcon = (action: HistoryAction) => {
+export const getHistoryIcon = (action: string) => {
   const icons = {
     member_created: <UserAddOutlined />,
     guest_created: <UserOutlined />,
     charge_created: <PlusOutlined />,
     charge_paid: <CheckCircleOutlined />,
     expense_created: <DollarOutlined />,
+    expense_deleted: <DeleteOutlined />,
   } satisfies Record<HistoryAction, ReactNode>;
-  return icons[action];
+  return Object.entries(icons).find(([knownAction]) => knownAction === action)?.[1] ?? <HistoryOutlined />;
 };

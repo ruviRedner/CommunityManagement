@@ -1,5 +1,6 @@
 import type {
   Charge,
+  ChargeMutationResponse,
   CreateChargeInput,
 } from '@community-management/shared-types';
 
@@ -15,14 +16,14 @@ export const getCharges = async (): Promise<Charge[]> => {
 
 export const createCharge = async (
   charge: CreateChargeInput,
-): Promise<Charge> => {
-  const response = await axiosInstance.post<Charge>(CHARGES_ENDPOINT, charge);
+): Promise<ChargeMutationResponse> => {
+  const response = await axiosInstance.post<ChargeMutationResponse>(CHARGES_ENDPOINT, charge);
 
   return response.data;
 };
 
-export const payCharge = async (chargeId: string): Promise<Charge> => {
-  const response = await axiosInstance.patch<Charge>(
+export const payCharge = async (chargeId: string): Promise<ChargeMutationResponse> => {
+  const response = await axiosInstance.patch<ChargeMutationResponse>(
     `${CHARGES_ENDPOINT}/${chargeId}/pay`,
   );
 

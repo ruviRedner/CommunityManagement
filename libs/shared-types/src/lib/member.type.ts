@@ -3,7 +3,7 @@ export interface Member {
   firstName: string;
   lastName: string;
   phone: string;
-  notes: string;
+  notes: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -12,7 +12,7 @@ export interface CreateMemberInput {
   firstName: string;
   lastName: string;
   phone: string;
-  notes?: string;
+  notes?: string | null;
 }
 
 export interface ChargeMember {
