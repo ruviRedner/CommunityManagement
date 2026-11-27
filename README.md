@@ -687,3 +687,57 @@ HTTP session/login responses while retaining application route protection.
 Run complete suites twice before approval. The existing frontend E2E native
 CommonJS/import.meta type-check limitation remains; use the documented ES module
 command-line override without changing its configuration.
+
+## Complete financial workflow regression (M10)
+
+`apps/server-e2e/src/server/financial-workflow.spec.ts` uses real HTTP authentication
+and a fresh M2/M6-owned temporary replica set for each case. No existing database
+or externally configured endpoint is used. It reconciles two members, one guest,
+three charges (100.10, 50.20, 25.35), two expenses (20.15, 10.10), payment retries,
+and expense deletion with literal expectations independent of production helpers.
+
+| Checkpoint | Paid income | Open debts | Expenses | Balance | History rows |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| People created | 0 | 0 | 0 | 0 | 3 |
+| Charges created | 0 | 175.65 | 0 | 0 | 6 |
+| Expense A created | 0 | 175.65 | 20.15 | -20.15 | 7 |
+| Expense B created | 0 | 175.65 | 30.25 | -30.25 | 8 |
+| Member payment | 100.10 | 75.55 | 30.25 | 69.85 | 9 |
+| Guest payment | 150.30 | 25.35 | 30.25 | 120.05 | 10 |
+| Expense B deleted | 150.30 | 25.35 | 20.15 | 130.15 | 11 |
+
+The final eleven history rows are checked by action/entity identity and original
+content against raw persisted history. Sequential and concurrent payment requests
+must not duplicate committed history or change timestamps on retries. Anonymous,
+CSRF-invalid, invalid-precision, and revoked-session requests must leave the owned
+ledger unchanged. Populated-ledger failure injection inserts real transactional
+history before throwing for guest charge creation, payment, expense creation, and
+expense deletion. Assertions run outside injected callbacks, so an expected HTTP
+500 cannot conceal an assertion failure. Recovery follows a proven abort, not an
+ambiguous network outcome. Cleanup restores spies, closes clients, and removes only
+suite-owned resources through the existing fixture.
+
+`apps/client-e2e/src/financial-workflow.spec.ts` intercepts HTTP/API requests and
+retains application authentication protection. Explicit mock states exercise
+payment and expense-deletion refreshes of dashboard/history/list caches through
+normal navigation, without reloading. Fixed browser Date keeps caches fresh while
+real timers continue: natural stale-time expiry cannot mask missing invalidation.
+This checks frontend integration, not real browser-to-backend cookie/CORS behavior.
+
+Run with the pinned Node version and existing dependencies/browser binaries:
+
+```bash
+./node_modules/.bin/jest --config apps/server-e2e/jest.config.cjs --runInBand --runTestsByPath apps/server-e2e/src/server/financial-workflow.spec.ts
+./node_modules/.bin/playwright test --config apps/client-e2e/playwright.config.mts apps/client-e2e/src/financial-workflow.spec.ts
+./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+./node_modules/.bin/nx run client-e2e:e2e --skip-nx-cache
+```
+
+Run both complete suites twice. Existing build/lint/type-check commands and the
+frontend E2E ES-module type-check override still apply. This milestone changes no
+application code, contracts, schema, security configuration, or dependencies.
+Dashboard reconciliation is asserted after writes settle; its separate scans are
+not a single concurrent snapshot. Member/guest creation remains nontransactional
+with history, and creation POSTs remain non-idempotent after ambiguous failures.
+A real HTTPS browser-to-backend smoke test and production topology/proxy checks
+remain separate deployment prerequisites; M10 introduces no such infrastructure.
