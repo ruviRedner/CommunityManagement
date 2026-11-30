@@ -1,9 +1,0 @@
-.drawer {
-  :global(.ant-drawer-content) {
-    border-radius: 20px 20px 0 0;
-  }
-
-  :global(.ant-drawer-body) {
-    padding-bottom: calc(24px + env(safe-area-inset-bottom));
-  }
-}

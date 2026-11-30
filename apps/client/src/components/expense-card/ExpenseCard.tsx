@@ -33,14 +33,14 @@ export const ExpenseCard = ({ expense }: ExpenseCardProps) => {
           <span className={styles.description}>{expense.description}</span>
         )}
 
-        <span className={styles.date}>
+        <time className={styles.date}>
           {new Date(expense.expenseDate).toLocaleDateString('he-IL')}
-        </span>
+        </time>
       </div>
 
       <div className={styles.actions}>
         <strong className={styles.amount}>
-          {formatAmount(expense.amount)}
+          <bdi>{formatAmount(expense.amount)}</bdi>
         </strong>
 
         <Popconfirm
@@ -53,6 +53,7 @@ export const ExpenseCard = ({ expense }: ExpenseCardProps) => {
         >
           <Button
             aria-label={`מחיקת ההוצאה ${expense.title}`}
+            className={styles.deleteAction}
             danger
             icon={<DeleteOutlined />}
             loading={isPending}

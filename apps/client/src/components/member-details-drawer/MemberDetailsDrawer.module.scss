@@ -1,15 +1,5 @@
 @use '../../styles/variables' as variables;
 
-.drawer {
-  :global(.ant-drawer-content) {
-    border-radius: 20px 20px 0 0;
-  }
-
-  :global(.ant-drawer-body) {
-    padding-bottom: calc(24px + env(safe-area-inset-bottom));
-  }
-}
-
 .heading {
   margin: 24px 0 12px;
 }
@@ -30,8 +20,10 @@
 
 .charge > div {
   display: flex;
+  min-inline-size: 0;
   flex-direction: column;
   gap: 4px;
+  overflow-wrap: anywhere;
 }
 
 .charge span {
@@ -41,4 +33,5 @@
 
 .amount {
   align-items: flex-end;
+  font-variant-numeric: tabular-nums;
 }

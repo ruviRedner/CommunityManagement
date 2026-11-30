@@ -1,20 +1,23 @@
+import { useId, type RefObject } from 'react';
 import type { CreateMemberInput } from '@community-management/shared-types';
-import { Button, Drawer, Form, Input, message } from 'antd';
+import { Button, Form, Input, message } from 'antd';
 
 import { useCreateMember } from '../../hooks/use-create-member';
-import styles from './MemberFormDrawer.module.scss';
+import { ResponsiveDrawer } from '../responsive-drawer/ResponsiveDrawer';
 import { getApiErrorMessage } from '../../utils/get-api-error-message';
-import { handleFormArrowNavigation } from '../../utils/form-arrow-navigation';
 
 interface MemberFormDrawerProps {
   isOpen: boolean;
+  returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
 export const MemberFormDrawer = ({
   isOpen,
   onClose,
+  returnFocusRef,
 }: MemberFormDrawerProps) => {
+  const formId = useId();
   const [form] = Form.useForm<CreateMemberInput>();
   const { mutateAsync, isPending } = useCreateMember();
 
@@ -31,20 +34,31 @@ export const MemberFormDrawer = ({
   };
 
   return (
-    <Drawer
-      className={styles.drawer}
+    <ResponsiveDrawer
+      returnFocusRef={returnFocusRef}
       destroyOnHidden
       open={isOpen}
-      placement="bottom"
       title="הוספת חבר חדש"
-      height="auto"
+      footer={
+        <Button
+          block
+          form={formId}
+          htmlType="submit"
+          loading={isPending}
+          size="large"
+          type="primary"
+        >
+          הוסף חבר
+        </Button>
+      }
       onClose={onClose}
     >
       <Form
         form={form}
+        id={formId}
         layout="vertical"
+        scrollToFirstError={{ focus: true }}
         onFinish={handleSubmit}
-        onKeyDown={handleFormArrowNavigation}
       >
         <Form.Item
           label="שם פרטי"
@@ -67,23 +81,13 @@ export const MemberFormDrawer = ({
           name="phone"
           rules={[{ required: true, message: 'יש להזין מספר טלפון' }]}
         >
-          <Input inputMode="tel" autoComplete="tel" />
+          <Input dir="ltr" inputMode="tel" autoComplete="tel" />
         </Form.Item>
 
         <Form.Item label="הערות" name="notes">
           <Input.TextArea maxLength={500} rows={3} showCount />
         </Form.Item>
-
-        <Button
-          block
-          htmlType="submit"
-          loading={isPending}
-          size="large"
-          type="primary"
-        >
-          הוסף חבר
-        </Button>
       </Form>
-    </Drawer>
+    </ResponsiveDrawer>
   );
 };

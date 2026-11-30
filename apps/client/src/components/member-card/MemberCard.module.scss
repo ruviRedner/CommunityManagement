@@ -33,10 +33,8 @@
 }
 
 .name {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .phone {
@@ -44,21 +42,30 @@
   align-items: center;
   gap: 5px;
   color: variables.$color-text-secondary;
-  direction: ltr;
   font-size: 13px;
-  justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .openDebt,
-.noDebt {
+.noDebt,
+.unavailable {
   font-size: 13px;
   font-weight: 600;
 }
 
 .openDebt {
-  color: #d4380d;
+  color: #a3290b;
 }
 
 .noDebt {
-  color: #389e0d;
+  color: #2a710b;
+}
+
+.unavailable {
+  color: variables.$color-text-secondary;
+}
+
+.detailsAction {
+  flex: none;
+  min-block-size: 44px;
 }

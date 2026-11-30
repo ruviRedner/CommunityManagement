@@ -1,47 +1,63 @@
 @use '../../styles/variables' as variables;
 
 .navigation {
-  position: fixed;
-  right: 50%;
-  bottom: 0;
-  z-index: 10;
   display: grid;
-  width: min(100%, variables.$mobile-max-width);
-  min-height: variables.$bottom-navigation-height;
-  grid-template-columns: repeat(5, 1fr);
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid variables.$color-border;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px max(6px, env(safe-area-inset-left))
+    calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+  border-block-start: 1px solid variables.$color-border;
   background: variables.$color-surface;
-  transform: translateX(50%);
 }
 
 .item {
   display: flex;
-  min-height: variables.$touch-target-size;
+  min-block-size: 54px;
   align-items: center;
   justify-content: center;
-  border: 0;
-  background: transparent;
-  color: variables.$color-text-secondary;
-  cursor: pointer;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  border-radius: variables.$border-radius-md;
+  color: variables.$color-text-secondary;
   text-decoration: none;
 }
 
 .icon {
+  display: grid;
   font-size: 21px;
 }
 
 .label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
+.item:focus-visible {
+  outline-offset: -3px;
+}
+
+.item:hover,
 .active {
+  background: #e9f0f8;
   color: variables.$color-primary;
 }
 
-.active .icon {
-  transform: translateY(-2px);
+@media (min-width: 1024px) {
+  .navigation {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 20px 14px;
+    border: 0;
+  }
+
+  .item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-inline: 14px;
+  }
+
+  .label {
+    font-size: 16px;
+  }
 }

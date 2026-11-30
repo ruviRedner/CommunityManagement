@@ -1,26 +1,20 @@
-import { isMoneyAmount, MONEY_INPUT_ERROR } from '@community-management/shared-types';
-import type { CreateExpenseInput } from '@community-management/shared-types';
+import { useId, type RefObject } from 'react';
 import {
-  Button,
-  DatePicker,
-  Drawer,
-  Form,
-  Input,
-  InputNumber,
-  message,
-} from 'antd';
+  isMoneyAmount,
+  MONEY_INPUT_ERROR,
+} from '@community-management/shared-types';
+import type { CreateExpenseInput } from '@community-management/shared-types';
+import { Button, DatePicker, Form, Input, InputNumber, message } from 'antd';
 import type { Dayjs } from 'dayjs';
 
 import { useCreateExpense } from '../../hooks/use-create-expense';
+import { ResponsiveDrawer } from '../responsive-drawer/ResponsiveDrawer';
 import styles from './ExpenseFormDrawer.module.scss';
 import { getApiErrorMessage } from '../../utils/get-api-error-message';
-import { handleFormArrowNavigation } from '../../utils/form-arrow-navigation';
 import dayjs from 'dayjs';
 
 import { ReceiptScanner } from '../receipt-scanner/ReceiptScanner';
-import type {
-  ReceiptAnalysis,
-} from '../../types/receipt-analysis';
+import type { ReceiptAnalysis } from '../../types/receipt-analysis';
 
 interface ExpenseFormValues {
   title: string;
@@ -31,35 +25,34 @@ interface ExpenseFormValues {
 
 interface ExpenseFormDrawerProps {
   isOpen: boolean;
+  returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
 export const ExpenseFormDrawer = ({
   isOpen,
   onClose,
+  returnFocusRef,
 }: ExpenseFormDrawerProps) => {
+  const formId = useId();
   const [form] = Form.useForm<ExpenseFormValues>();
   const { mutateAsync, isPending } = useCreateExpense();
-  const handleReceiptAnalysis = (
-  analysis: ReceiptAnalysis,
-): void => {
-  form.setFieldsValue({
-    title:
-      analysis.merchantName ??
-      analysis.rawText.split('\n')[0] ??
-      undefined,
+  const handleReceiptAnalysis = (analysis: ReceiptAnalysis): void => {
+    form.setFieldsValue({
+      title:
+        analysis.merchantName ?? analysis.rawText.split('\n')[0] ?? undefined,
 
-    amount: analysis.amount ?? undefined,
+      amount: analysis.amount ?? undefined,
 
-    expenseDate: analysis.expenseDate
-      ? dayjs(analysis.expenseDate)
-      : undefined,
+      expenseDate: analysis.expenseDate
+        ? dayjs(analysis.expenseDate)
+        : undefined,
 
-    description: analysis.merchantName
-      ? `רכישה מ-${analysis.merchantName}`
-      : undefined,
-  });
-};
+      description: analysis.merchantName
+        ? `רכישה מ-${analysis.merchantName}`
+        : undefined,
+    });
+  };
   const handleClose = () => {
     form.resetFields();
     onClose();
@@ -84,25 +77,33 @@ export const ExpenseFormDrawer = ({
   };
 
   return (
-    <Drawer
-      className={styles.drawer}
+    <ResponsiveDrawer
+      returnFocusRef={returnFocusRef}
       destroyOnHidden
-      size="auto"
       open={isOpen}
-      placement="bottom"
       title="הוספת הוצאה"
+      footer={
+        <Button
+          block
+          form={formId}
+          htmlType="submit"
+          loading={isPending}
+          size="large"
+          type="primary"
+        >
+          הוסף הוצאה
+        </Button>
+      }
       onClose={handleClose}
     >
       <Form
         form={form}
+        id={formId}
         layout="vertical"
+        scrollToFirstError={{ focus: true }}
         onFinish={handleSubmit}
-        onKeyDown={handleFormArrowNavigation}
       >
-
-        <ReceiptScanner
-  onAnalysisComplete={handleReceiptAnalysis}
-/>
+        <ReceiptScanner onAnalysisComplete={handleReceiptAnalysis} />
         <Form.Item
           label="כותרת"
           name="title"
@@ -114,7 +115,15 @@ export const ExpenseFormDrawer = ({
         <Form.Item
           label="סכום"
           name="amount"
-          rules={[{ required: true, message: 'יש להזין סכום' }, { validator: (_rule, value: unknown) => isMoneyAmount(value) ? Promise.resolve() : Promise.reject(new Error(MONEY_INPUT_ERROR)) }]}
+          rules={[
+            { required: true, message: 'יש להזין סכום' },
+            {
+              validator: (_rule, value: unknown) =>
+                isMoneyAmount(value)
+                  ? Promise.resolve()
+                  : Promise.reject(new Error(MONEY_INPUT_ERROR)),
+            },
+          ]}
         >
           <InputNumber
             className={styles.fullWidth}
@@ -144,17 +153,7 @@ export const ExpenseFormDrawer = ({
             inputReadOnly
           />
         </Form.Item>
-
-        <Button
-          block
-          htmlType="submit"
-          loading={isPending}
-          size="large"
-          type="primary"
-        >
-          הוסף הוצאה
-        </Button>
       </Form>
-    </Drawer>
+    </ResponsiveDrawer>
   );
 };

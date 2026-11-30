@@ -15,11 +15,15 @@ export const DashboardStatCard = ({
 }: DashboardStatCardProps) => {
   return (
     <article className={styles.card}>
-      <div className={styles.icon}>{icon}</div>
+      <div className={styles.icon} aria-hidden="true">
+        {icon}
+      </div>
 
       <div className={styles.content}>
         <span className={styles.title}>{title}</span>
-        <strong className={styles.value}>{value}</strong>
+        <strong className={styles.value}>
+          <bdi>{value}</bdi>
+        </strong>
       </div>
     </article>
   );

@@ -1,7 +1,12 @@
-import { formatMoney, formatAmount, trySumAmounts } from '@community-management/shared-types';
+import {
+  formatMoney,
+  formatAmount,
+  trySumAmounts,
+} from '@community-management/shared-types';
 import type { Charge, Member } from '@community-management/shared-types';
-import { Descriptions, Drawer, Empty, Tag } from 'antd';
+import { Descriptions, Empty, Tag } from 'antd';
 
+import { ResponsiveDrawer } from '../responsive-drawer/ResponsiveDrawer';
 import styles from './MemberDetailsDrawer.module.scss';
 
 interface MemberDetailsDrawerProps {
@@ -23,13 +28,15 @@ export const MemberDetailsDrawer = ({
     (charge) => charge.memberId?._id === member._id,
   );
 
-  const openDebt = trySumAmounts(memberCharges.filter((charge) => charge.status === 'pending').map((charge) => charge.amount));
+  const openDebt = trySumAmounts(
+    memberCharges
+      .filter((charge) => charge.status === 'pending')
+      .map((charge) => charge.amount),
+  );
 
   return (
-    <Drawer
-      className={styles.drawer}
+    <ResponsiveDrawer
       open
-      placement="bottom"
       title={`${member.firstName} ${member.lastName}`}
       onClose={onClose}
     >
@@ -39,7 +46,11 @@ export const MemberDetailsDrawer = ({
           {
             key: 'phone',
             label: 'טלפון',
-            children: <a href={`tel:${member.phone}`}>{member.phone}</a>,
+            children: (
+              <a href={`tel:${member.phone}`}>
+                <bdi dir="ltr">{member.phone}</bdi>
+              </a>
+            ),
           },
           {
             key: 'notes',
@@ -49,7 +60,7 @@ export const MemberDetailsDrawer = ({
           {
             key: 'debt',
             label: 'חוב פתוח',
-            children: formatMoney(openDebt),
+            children: <bdi>{formatMoney(openDebt)}</bdi>,
           },
         ]}
       />
@@ -70,7 +81,9 @@ export const MemberDetailsDrawer = ({
               </div>
 
               <div className={styles.amount}>
-                <strong>{formatAmount(charge.amount)}</strong>
+                <strong>
+                  <bdi>{formatAmount(charge.amount)}</bdi>
+                </strong>
                 <Tag color={charge.status === 'paid' ? 'success' : 'warning'}>
                   {charge.status === 'paid' ? 'שולם' : 'פתוח'}
                 </Tag>
@@ -79,6 +92,6 @@ export const MemberDetailsDrawer = ({
           ))}
         </div>
       )}
-    </Drawer>
+    </ResponsiveDrawer>
   );
 };

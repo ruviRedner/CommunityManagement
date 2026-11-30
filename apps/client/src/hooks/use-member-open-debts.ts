@@ -14,5 +14,6 @@ export const useMemberOpenDebts = () => {
     debtsByMember,
     isLoading: chargesQuery.isLoading,
     isError: chargesQuery.isError,
+    refetch: chargesQuery.refetch,
   };
 };

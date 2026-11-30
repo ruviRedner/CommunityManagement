@@ -1,27 +1,30 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PlusOutlined } from '@ant-design/icons';
-import { Alert, Button, Empty, Spin, Typography } from 'antd';
+import { Alert, Button, Empty, Typography } from 'antd';
 
 import { ChargeFormDrawer } from '../../components/charge-form-drawer/ChargeFormDrawer';
 import { useCharges } from '../../hooks/use-charges';
-import styles from './ChargesPage.module.scss';
 
 import { MemberChargesCard } from '../../components/member-charges-card/member-charges-card';
 import { groupChargesByPayer } from '../../utils/group-charges-by-payer';
+import { PageLoading } from '../../components/page-loading/PageLoading';
+import page from '../../styles/Page.module.scss';
+
 const { Title, Text } = Typography;
 
 export const ChargesPage = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
 
-  const { data: charges = [], isLoading, isError } = useCharges();
+  const { data: charges = [], isLoading, isError, refetch } = useCharges();
 
   const chargeGroups = groupChargesByPayer(charges);
 
   return (
-    <section className={styles.container}>
-      <div className={styles.header}>
+    <section className={page.page}>
+      <div className={page.header}>
         <div>
-          <Title className={styles.title} level={2}>
+          <Title className={page.title} level={1}>
             חיובים
           </Title>
 
@@ -31,25 +34,41 @@ export const ChargesPage = () => {
         <Button
           aria-label="הוספת חיוב"
           icon={<PlusOutlined />}
-          shape="circle"
           size="large"
+          className="page-primary-action"
+          ref={addButton}
           type="primary"
           onClick={() => setIsDrawerOpen(true)}
-        />
+        >
+          הוספת חיוב
+        </Button>
       </div>
 
-      {isLoading && <Spin size="large" />}
+      {isLoading && <PageLoading label="טוען את החיובים…" />}
 
       {isError && (
-        <Alert title="לא ניתן לטעון את החיובים" showIcon type="error" />
+        <Alert
+          title="לא ניתן לטעון את החיובים"
+          showIcon
+          type="error"
+          action={
+            <Button
+              onClick={() => {
+                void refetch();
+              }}
+            >
+              נסה שוב
+            </Button>
+          }
+        />
       )}
 
       {!isLoading && !isError && charges.length === 0 && (
-        <Empty description="עדיין לא נוספו חיובים" />
+        <Empty description="עדיין לא נוספו חיובים. אפשר להתחיל בכפתור הוספת חיוב." />
       )}
 
       {!isLoading && !isError && chargeGroups.length > 0 && (
-        <div className={styles.list}>
+        <div className={page.list}>
           {chargeGroups.map((group) => (
             <MemberChargesCard
               charges={group.charges}
@@ -65,6 +84,7 @@ export const ChargesPage = () => {
       )}
 
       <ChargeFormDrawer
+        returnFocusRef={addButton}
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
       />

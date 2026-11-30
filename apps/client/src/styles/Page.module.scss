@@ -1,0 +1,54 @@
+@use './variables' as variables;
+
+.page {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  flex-direction: column;
+  padding-block-end: 20px;
+}
+
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 16px;
+  background: variables.$color-background;
+}
+
+.title {
+  margin: 0 0 4px !important;
+  font-size: clamp(24px, 4vw, 32px) !important;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.loading {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin-block-end: -20px;
+}
+
+.loadingIndicator {
+  position: relative;
+}
+
+.loadingLabel {
+  position: absolute;
+  inset-block-start: calc(100% + 12px);
+  inset-inline-start: 50%;
+  inline-size: max-content;
+  max-inline-size: 75vw;
+  translate: 50% 0;
+  text-align: center;
+}

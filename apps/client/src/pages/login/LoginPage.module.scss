@@ -1,0 +1,24 @@
+@use '../../styles/variables' as variables;
+
+.page {
+  display: grid;
+  min-block-size: 100dvh;
+  place-items: center;
+  padding: 24px;
+}
+
+.card {
+  display: grid;
+  gap: 16px;
+  inline-size: min(100%, 420px);
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  background: variables.$color-surface;
+  box-shadow: variables.$shadow-card;
+}
+
+.card h1 {
+  margin: 0;
+  font-size: 28px;
+}

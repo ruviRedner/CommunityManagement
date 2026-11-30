@@ -46,17 +46,19 @@ export const MemberChargesCard = ({
           {payerType === 'guest' && <Tag color="blue">אורח</Tag>}
         </div>
 
-        <span className={styles.phone}>{phone}</span>
+        <span className={styles.phone}>
+          <bdi dir="ltr">{phone}</bdi>
+        </span>
         {note && <span className={styles.note}>{note}</span>}
       </div>
 
       <div className={styles.summary}>
-        <strong>{formatMoney(totalPendingAmount)}</strong>
+        <strong>
+          <bdi>{formatMoney(totalPendingAmount)}</bdi>
+        </strong>
 
         <span>
-          {hasMultipleCharges
-            ? `${charges.length} חיובים — לחץ להצגה`
-            : 'חיוב אחד'}
+          {hasMultipleCharges ? `${charges.length} חיובים` : 'חיוב אחד'}
         </span>
       </div>
     </div>

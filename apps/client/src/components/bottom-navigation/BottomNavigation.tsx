@@ -44,7 +44,7 @@ const NAVIGATION_ITEMS = [
 
 export const BottomNavigation = () => {
   return (
-    <nav className={styles.navigation}>
+    <nav aria-label="ניווט ראשי" className={styles.navigation}>
       {NAVIGATION_ITEMS.map((item) => (
         <NavLink
           className={({ isActive }) =>
@@ -54,7 +54,9 @@ export const BottomNavigation = () => {
           key={item.path}
           to={item.path}
         >
-          <span className={styles.icon}>{item.icon}</span>
+          <span aria-hidden="true" className={styles.icon}>
+            {item.icon}
+          </span>
           <span className={styles.label}>{item.label}</span>
         </NavLink>
       ))}

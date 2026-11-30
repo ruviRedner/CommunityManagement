@@ -2,9 +2,12 @@
 
 .card {
   display: flex;
+  container-type: inline-size;
   min-height: 112px;
-  align-items: center;
-  gap: 14px;
+  height: 100%;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
   padding: 16px;
   border: 1px solid variables.$color-border;
   border-radius: variables.$border-radius-lg;
@@ -14,8 +17,8 @@
 
 .icon {
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   place-items: center;
   border-radius: 14px;
@@ -38,5 +41,15 @@
 
 .value {
   color: variables.$color-text;
-  font-size: 22px;
+  font-size: clamp(16px, 8cqi, 20px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 479px) {
+  .card {
+    min-height: 96px;
+    align-items: center;
+    flex-direction: row;
+  }
 }

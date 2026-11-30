@@ -17,12 +17,16 @@ export const HistoryItem = ({
 }: HistoryItemProps) => {
   return (
     <article className={styles.item}>
-      <div className={styles.icon}>{icon}</div>
+      <div className={styles.icon}>
+        {icon}
+      </div>
 
       <div className={styles.content}>
         <strong className={styles.title}>{title}</strong>
         <span className={styles.description}>{description}</span>
-        <time className={styles.date}>{date}</time>
+        <time className={styles.date}>
+          <bdi>{date}</bdi>
+        </time>
       </div>
     </article>
   );

@@ -22,7 +22,9 @@ export const ChargeRow = ({ charge, isPaying, onPay }: ChargeRowProps) => {
       </div>
 
       <div className={styles.chargeActions}>
-        <strong>{formatAmount(charge.amount)}</strong>
+        <strong>
+          <bdi>{formatAmount(charge.amount)}</bdi>
+        </strong>
 
         <Tag color={isPaid ? 'success' : 'warning'}>
           {isPaid ? 'שולם' : 'פתוח'}
@@ -31,7 +33,7 @@ export const ChargeRow = ({ charge, isPaying, onPay }: ChargeRowProps) => {
         {!isPaid && (
           <Button
             loading={isPaying}
-            size="small"
+            className={styles.payAction}
             type="primary"
             onClick={() => onPay(charge._id)}
           >

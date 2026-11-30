@@ -1,4 +1,8 @@
-import { formatMoney, MONEY_UNAVAILABLE } from '@community-management/shared-types';
+import { useId } from 'react';
+import {
+  formatMoney,
+  MONEY_UNAVAILABLE,
+} from '@community-management/shared-types';
 import { PhoneOutlined, UserOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 
@@ -8,7 +12,7 @@ interface MemberCardProps {
   fullName: string;
   phone: string;
   openDebt: number | null;
-  onDetails: () => void;
+  onDetails: (button: HTMLElement) => void;
 }
 
 export const MemberCard = ({
@@ -17,30 +21,52 @@ export const MemberCard = ({
   openDebt,
   onDetails,
 }: MemberCardProps) => {
+  const nameId = useId();
   const hasOpenDebt = openDebt !== null && openDebt > 0;
 
   return (
     <article className={styles.card}>
-      <div className={styles.avatar}>
+      <div className={styles.avatar} aria-hidden="true">
         <UserOutlined />
       </div>
 
       <div className={styles.details}>
-        <strong className={styles.name}>{fullName}</strong>
+        <strong className={styles.name} id={nameId}>
+          {fullName}
+        </strong>
 
         <span className={styles.phone}>
           <PhoneOutlined />
-          {phone}
+          <bdi dir="ltr">{phone}</bdi>
         </span>
 
-        <span className={hasOpenDebt ? styles.openDebt : styles.noDebt}>
-          {openDebt === null ? MONEY_UNAVAILABLE : hasOpenDebt
-            ? `חוב פתוח: ${formatMoney(openDebt)}`
-            : 'אין חוב פתוח'}
+        <span
+          className={
+            openDebt === null
+              ? styles.unavailable
+              : hasOpenDebt
+                ? styles.openDebt
+                : styles.noDebt
+          }
+        >
+          {openDebt === null ? (
+            MONEY_UNAVAILABLE
+          ) : hasOpenDebt ? (
+            <>
+              חוב פתוח: <bdi>{formatMoney(openDebt)}</bdi>
+            </>
+          ) : (
+            'אין חוב פתוח'
+          )}
         </span>
       </div>
 
-      <Button type="link" onClick={onDetails}>
+      <Button
+        aria-describedby={nameId}
+        className={styles.detailsAction}
+        type="link"
+        onClick={(event) => onDetails(event.currentTarget)}
+      >
         פרטים
       </Button>
     </article>

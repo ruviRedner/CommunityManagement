@@ -115,6 +115,6 @@ export function AuthProvider({ children }: PropsWithChildren) {
     } finally { writing.current = false; if (pending.current === current) pending.current = null; }
   };
   return <AuthContext.Provider value={{ state, message, signIn, signOut }}>
-    {state === 'checking' ? <Spin aria-label="בודק התחברות" /> : state === 'error' ? <><Alert title={message} type="error" /><Button onClick={() => { setState('checking'); void check(); }}>נסה שוב</Button></> : <QueryClientProvider client={client}>{children}</QueryClientProvider>}
+    {state === 'checking' ? <div className="full-screen-state" role="status" aria-label="בודק התחברות"><Spin size="large" /></div> : state === 'error' ? <><Alert title={message} type="error" /><Button onClick={() => { setState('checking'); void check(); }}>נסה שוב</Button></> : <QueryClientProvider client={client}>{children}</QueryClientProvider>}
   </AuthContext.Provider>;
 }

@@ -8,32 +8,26 @@ body,
 }
 
 body {
-  min-width: 320px;
-  background: #dfe3e8;
+  background: variables.$color-background;
   color: variables.$color-text;
-  direction: rtl;
-  overscroll-behavior: none;
-  -webkit-font-smoothing: antialiased;
 }
 
 #root {
-  width: 100%;
+  min-inline-size: 0;
 }
 
-button,
-a,
-input,
-textarea,
-select {
-  -webkit-tap-highlight-color: transparent;
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid #2872b8;
+  outline-offset: 2px;
 }
 
-@media (min-width: 481px) {
-  #root {
-    width: variables.$mobile-max-width;
-    min-height: 100vh;
-    margin: 0 auto;
-    background: variables.$color-background;
-    box-shadow: 0 0 32px rgb(0 0 0 / 12%);
-  }
+.full-screen-state {
+  display: grid;
+  min-block-size: 100dvh;
+  place-items: center;
+  padding: 16px;
+}
+
+.page-primary-action {
+  min-block-size: 44px;
 }

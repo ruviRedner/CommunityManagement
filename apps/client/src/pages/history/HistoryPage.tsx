@@ -1,35 +1,52 @@
-import { Alert, Empty, Spin, Typography } from 'antd';
+import { Alert, Button, Empty, Typography } from 'antd';
 
 import { HistoryItem } from '../../components/history-item/HistoryItem';
 import { useHistory } from '../../hooks/use-history';
 import { getHistoryIcon } from './history-icons';
-import styles from './HistoryPage.module.scss';
+
+import { PageLoading } from '../../components/page-loading/PageLoading';
+import page from '../../styles/Page.module.scss';
 
 const { Title, Text } = Typography;
 
 const formatHistoryDate = (value: string | null | undefined): string => {
   if (!value) return 'תאריך לא זמין';
   const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? date.toLocaleString('he-IL') : 'תאריך לא זמין';
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleString('he-IL')
+    : 'תאריך לא זמין';
 };
 
 export const HistoryPage = () => {
-  const { data: history = [], isLoading, isError } = useHistory();
+  const { data: history = [], isLoading, isError, refetch } = useHistory();
 
   return (
-    <section className={styles.container}>
-      <div className={styles.header}>
-        <Title className={styles.title} level={2}>
+    <section className={page.page}>
+      <div className={page.header}>
+        <Title className={page.title} level={1}>
           היסטוריה
         </Title>
 
         <Text type="secondary">עד 100 הפעולות האחרונות במערכת</Text>
       </div>
 
-      {isLoading && <Spin size="large" />}
+      {isLoading && <PageLoading label="טוען את ההיסטוריה…" />}
 
       {isError && (
-        <Alert message="לא ניתן לטעון את ההיסטוריה" showIcon type="error" />
+        <Alert
+          title="לא ניתן לטעון את ההיסטוריה"
+          showIcon
+          type="error"
+          action={
+            <Button
+              onClick={() => {
+                void refetch();
+              }}
+            >
+              נסה שוב
+            </Button>
+          }
+        />
       )}
 
       {!isLoading && !isError && history.length === 0 && (
@@ -37,7 +54,7 @@ export const HistoryPage = () => {
       )}
 
       {!isLoading && !isError && history.length > 0 && (
-        <div className={styles.list}>
+        <div className={page.list}>
           {history.map((record) => (
             <HistoryItem
               date={formatHistoryDate(record.createdAt)}

@@ -1,24 +1,27 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PlusOutlined } from '@ant-design/icons';
-import { Alert, Button, Empty, Spin, Typography } from 'antd';
+import { Alert, Button, Empty, Typography } from 'antd';
 
 import { ExpenseFormDrawer } from '../../components/expense-form-drawer/ExpenseFormDrawer';
 import { useExpenses } from '../../hooks/use-expenses';
-import styles from './ExpensesPage.module.scss';
 import { ExpenseCard } from '../../components/expense-card/ExpenseCard';
+
+import { PageLoading } from '../../components/page-loading/PageLoading';
+import page from '../../styles/Page.module.scss';
 
 const { Title, Text } = Typography;
 
 export const ExpensesPage = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
 
-  const { data: expenses = [], isLoading, isError } = useExpenses();
+  const { data: expenses = [], isLoading, isError, refetch } = useExpenses();
 
   return (
-    <section className={styles.container}>
-      <div className={styles.header}>
+    <section className={page.page}>
+      <div className={page.header}>
         <div>
-          <Title className={styles.title} level={2}>
+          <Title className={page.title} level={1}>
             הוצאות
           </Title>
 
@@ -28,25 +31,41 @@ export const ExpensesPage = () => {
         <Button
           aria-label="הוספת הוצאה"
           icon={<PlusOutlined />}
-          shape="circle"
           size="large"
+          className="page-primary-action"
+          ref={addButton}
           type="primary"
           onClick={() => setIsDrawerOpen(true)}
-        />
+        >
+          הוספת הוצאה
+        </Button>
       </div>
 
-      {isLoading && <Spin size="large" />}
+      {isLoading && <PageLoading label="טוען את ההוצאות…" />}
 
       {isError && (
-        <Alert title="לא ניתן לטעון את ההוצאות" showIcon type="error" />
+        <Alert
+          title="לא ניתן לטעון את ההוצאות"
+          showIcon
+          type="error"
+          action={
+            <Button
+              onClick={() => {
+                void refetch();
+              }}
+            >
+              נסה שוב
+            </Button>
+          }
+        />
       )}
 
       {!isLoading && !isError && expenses.length === 0 && (
-        <Empty description="עדיין לא נוספו הוצאות" />
+        <Empty description="עדיין לא נוספו הוצאות. אפשר להתחיל בכפתור הוספת הוצאה." />
       )}
 
       {!isLoading && !isError && expenses.length > 0 && (
-        <div className={styles.list}>
+        <div className={page.list}>
           {expenses.map((expense) => (
             <ExpenseCard expense={expense} key={expense._id} />
           ))}
@@ -54,6 +73,7 @@ export const ExpensesPage = () => {
       )}
 
       <ExpenseFormDrawer
+        returnFocusRef={addButton}
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
       />

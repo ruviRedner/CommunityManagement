@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import axios from 'axios';
-import { isMoneyAmount, MONEY_INPUT_ERROR } from '@community-management/shared-types';
-import { Alert, Button, Drawer, Form, Input, InputNumber, message } from 'antd';
+import {
+  isMoneyAmount,
+  MONEY_INPUT_ERROR,
+} from '@community-management/shared-types';
+import { Alert, Button, Form, Input, InputNumber, message } from 'antd';
 
 import type {
   CreateChargeInput,
@@ -18,24 +21,29 @@ import { useMembers } from '../../hooks/use-members';
 import { useRecentGuests } from '../../hooks/use-recent-guests';
 import { PayerFields } from './PayerFields';
 import type { ChargeFormValues } from './charge-form.types';
+import { ResponsiveDrawer } from '../responsive-drawer/ResponsiveDrawer';
 import styles from './ChargeFormDrawer.module.scss';
 import { getApiErrorMessage } from '../../utils/get-api-error-message';
-import { handleFormArrowNavigation } from '../../utils/form-arrow-navigation';
 
 interface ChargeFormDrawerProps {
   isOpen: boolean;
+  returnFocusRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
 export const ChargeFormDrawer = ({
   isOpen,
   onClose,
+  returnFocusRef,
 }: ChargeFormDrawerProps) => {
+  const formId = useId();
   const [form] = Form.useForm<ChargeFormValues>();
   const locked = useRef(false);
   const generation = useRef(0);
   const [isSubmitting, setSubmitting] = useState(false);
-  const [acknowledgedGuest, setAcknowledgedGuest] = useState<Guest | null>(null);
+  const [acknowledgedGuest, setAcknowledgedGuest] = useState<Guest | null>(
+    null,
+  );
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,7 +55,9 @@ export const ChargeFormDrawer = ({
       form.resetFields();
     }
     // Closing, reopening or unmounting invalidates pending UI completions.
-    return () => { generation.current += 1; };
+    return () => {
+      generation.current += 1;
+    };
   }, [isOpen, form]);
 
   const payerOption =
@@ -55,13 +65,17 @@ export const ChargeFormDrawer = ({
     CHARGE_PAYER_OPTION.member;
 
   const { data: members = [], isLoading: areMembersLoading } = useMembers();
-  const { data: guests = [], isLoading: areGuestsLoading, isError: guestsFailed, refetch: refreshGuests, isFetching: areGuestsFetching } = useRecentGuests();
+  const {
+    data: guests = [],
+    isLoading: areGuestsLoading,
+    isError: guestsFailed,
+    refetch: refreshGuests,
+    isFetching: areGuestsFetching,
+  } = useRecentGuests();
 
-  const { mutateAsync: createGuest } =
-    useCreateGuest();
+  const { mutateAsync: createGuest } = useCreateGuest();
 
-  const { mutateAsync: createCharge } =
-    useCreateCharge();
+  const { mutateAsync: createCharge } = useCreateCharge();
 
   const handleClose = () => {
     if (locked.current) return;
@@ -80,7 +94,8 @@ export const ChargeFormDrawer = ({
     const currentGeneration = generation.current;
     const isCurrent = () => generation.current === currentGeneration;
     let stage: 'guest' | 'charge' = 'charge';
-    let guestAcknowledged = values.payerOption === CHARGE_PAYER_OPTION.existingGuest &&
+    let guestAcknowledged =
+      values.payerOption === CHARGE_PAYER_OPTION.existingGuest &&
       values.guestId === acknowledgedGuest?._id;
     try {
       let chargeInput: CreateChargeInput;
@@ -110,7 +125,9 @@ export const ChargeFormDrawer = ({
           form.setFieldsValue({
             payerOption: CHARGE_PAYER_OPTION.existingGuest,
             guestId: createdGuest._id,
-            guestName: undefined, guestPhone: undefined, guestNote: undefined,
+            guestName: undefined,
+            guestPhone: undefined,
+            guestNote: undefined,
           });
           guestId = createdGuest._id;
         }
@@ -133,13 +150,19 @@ export const ChargeFormDrawer = ({
       handleClose();
     } catch (error) {
       if (!isCurrent()) return;
-      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+      const status = axios.isAxiosError(error)
+        ? error.response?.status
+        : undefined;
       const rejected = status === 400 || status === 404;
-      const retained = stage === 'charge' && guestAcknowledged
-        ? 'האורח נשמר ונבחר בטופס. ' : '';
-      setSubmissionError(rejected
-        ? `${retained}${stage === 'guest' ? 'פרטי האורח נדחו. ' : 'החיוב נדחה. '}${getApiErrorMessage(error)}`
-        : `${retained}לא ניתן לוודא אם ${stage === 'guest' ? 'האורח נשמר' : 'החיוב נשמר'}. יש לבדוק את הרשימות לפני ניסיון נוסף כדי למנוע כפילות. רשימת האורחים מציגה רק את 20 האחרונים.`);
+      const retained =
+        stage === 'charge' && guestAcknowledged
+          ? 'האורח נשמר ונבחר בטופס. '
+          : '';
+      setSubmissionError(
+        rejected
+          ? `${retained}${stage === 'guest' ? 'פרטי האורח נדחו. ' : 'החיוב נדחה. '}${getApiErrorMessage(error)}`
+          : `${retained}לא ניתן לוודא אם ${stage === 'guest' ? 'האורח נשמר' : 'החיוב נשמר'}. יש לבדוק את הרשימות לפני ניסיון נוסף כדי למנוע כפילות. רשימת האורחים מציגה רק את 20 האחרונים.`,
+      );
     } finally {
       if (isCurrent()) {
         locked.current = false;
@@ -154,31 +177,63 @@ export const ChargeFormDrawer = ({
   }));
 
   const selectableGuests = acknowledgedGuest
-    ? [acknowledgedGuest, ...guests.filter(guest => guest._id !== acknowledgedGuest._id)]
+    ? [
+        acknowledgedGuest,
+        ...guests.filter((guest) => guest._id !== acknowledgedGuest._id),
+      ]
     : guests;
   const guestOptions = selectableGuests.map((guest) => ({
     label: `${guest.fullName} — ${guest.phone}`,
     value: guest._id,
   }));
 
-
   return (
-    <Drawer
-      className={styles.drawer}
+    <ResponsiveDrawer
+      returnFocusRef={returnFocusRef}
       destroyOnHidden
       closable={!isSubmitting}
       mask={{ closable: !isSubmitting }}
       keyboard={!isSubmitting}
-      size="auto"
       open={isOpen}
-      placement="bottom"
       title="הוספת חיוב חדש"
+      footer={
+        <Button
+          block
+          form={formId}
+          htmlType="submit"
+          aria-label="הוסף חיוב"
+          loading={isSubmitting}
+          disabled={isSubmitting}
+          size="large"
+          type="primary"
+        >
+          הוסף חיוב
+        </Button>
+      }
       onClose={handleClose}
     >
-      {submissionError && <Alert role="alert" title={submissionError} type="error" showIcon />}
+      {submissionError && (
+        <Alert role="alert" title={submissionError} type="error" showIcon />
+      )}
       {guestsFailed && payerOption === CHARGE_PAYER_OPTION.existingGuest && (
-        <Alert role="alert" title="לא ניתן לטעון את האורחים האחרונים. אורח שכבר נשמר בטופס עדיין זמין." type="warning" showIcon
-          action={<Button aria-label="נסה לטעון שוב" disabled={isSubmitting} loading={areGuestsFetching} onClick={() => { void refreshGuests(); }}>נסה לטעון שוב</Button>} />
+        <Alert
+          role="alert"
+          title="לא ניתן לטעון את האורחים האחרונים. אורח שכבר נשמר בטופס עדיין זמין."
+          type="warning"
+          showIcon
+          action={
+            <Button
+              aria-label="נסה לטעון שוב"
+              disabled={isSubmitting}
+              loading={areGuestsFetching}
+              onClick={() => {
+                void refreshGuests();
+              }}
+            >
+              נסה לטעון שוב
+            </Button>
+          }
+        />
       )}
       <Form
         disabled={isSubmitting}
@@ -186,9 +241,10 @@ export const ChargeFormDrawer = ({
         initialValues={{
           payerOption: CHARGE_PAYER_OPTION.member,
         }}
+        id={formId}
         layout="vertical"
+        scrollToFirstError={{ focus: true }}
         onFinish={handleSubmit}
-        onKeyDown={handleFormArrowNavigation}
       >
         <PayerFields
           areGuestsLoading={areGuestsLoading}
@@ -202,7 +258,15 @@ export const ChargeFormDrawer = ({
         <Form.Item
           label="סכום"
           name="amount"
-          rules={[{ required: true, message: 'יש להזין סכום' }, { validator: (_rule, value: unknown) => isMoneyAmount(value) ? Promise.resolve() : Promise.reject(new Error(MONEY_INPUT_ERROR)) }]}
+          rules={[
+            { required: true, message: 'יש להזין סכום' },
+            {
+              validator: (_rule, value: unknown) =>
+                isMoneyAmount(value)
+                  ? Promise.resolve()
+                  : Promise.reject(new Error(MONEY_INPUT_ERROR)),
+            },
+          ]}
         >
           <InputNumber
             className={styles.fullWidth}
@@ -216,23 +280,14 @@ export const ChargeFormDrawer = ({
         <Form.Item
           label="תיאור"
           name="description"
-          rules={[{ required: true, whitespace: true, message: 'יש להזין תיאור' }, { max: 200, message: 'התיאור מוגבל ל־200 תווים' }]}
+          rules={[
+            { required: true, whitespace: true, message: 'יש להזין תיאור' },
+            { max: 200, message: 'התיאור מוגבל ל־200 תווים' },
+          ]}
         >
           <Input maxLength={200} placeholder="לדוגמה: עלייה לתורה" />
         </Form.Item>
-
-        <Button
-          block
-          htmlType="submit"
-          aria-label="הוסף חיוב"
-          loading={isSubmitting}
-          disabled={isSubmitting}
-          size="large"
-          type="primary"
-        >
-          הוסף חיוב
-        </Button>
       </Form>
-    </Drawer>
+    </ResponsiveDrawer>
   );
 };
