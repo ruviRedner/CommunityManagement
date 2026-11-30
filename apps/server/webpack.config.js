@@ -1,5 +1,8 @@
 const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
-const { join } = require('path');
+const { execFileSync } = require('node:child_process');
+const { join } = require('node:path');
+
+const workspaceRoot = join(__dirname, '../..');
 
 module.exports = {
   output: {
@@ -21,5 +24,23 @@ module.exports = {
       generatePackageJson: true,
       sourceMap: true,
     }),
+    ...(process.env.SERVE_CLIENT === 'true'
+      ? [
+          {
+            apply(compiler) {
+              compiler.hooks.afterEmit.tap('BuildReactClient', () => {
+                execFileSync(
+                  process.execPath,
+                  [join(workspaceRoot, 'node_modules/vite/bin/vite.js'), 'build'],
+                  {
+                    cwd: join(workspaceRoot, 'apps/client'),
+                    stdio: 'inherit',
+                  },
+                );
+              });
+            },
+          },
+        ]
+      : []),
   ],
 };
