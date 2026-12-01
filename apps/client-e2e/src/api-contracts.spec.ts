@@ -14,11 +14,11 @@ test('history renders all known actions, unknown actions and unavailable dates s
     if (url.origin === 'http://127.0.0.1:4201' && !url.pathname.startsWith('/api')) return route.continue();
     if (url.origin === 'http://127.0.0.1:39999' && route.request().method() === 'GET') {
       if (url.pathname === '/api/dashboard/summary') return route.fulfill({ json: { balance: 0, openDebts: 0, paidIncome: 0, expenses: 0, membersCount: 0 } });
-      if (url.pathname === '/api/history') return route.fulfill({ json: actions.map((action, index) => ({
+      if (url.pathname === '/api/history/page') return route.fulfill({ json: { records: actions.map((action, index) => ({
         _id: String(index), action, entityType: 'expense', entityId: String(index), title: `Record ${index}`, description: `Stored ₪1.150 text ${index}`,
         ...(index === 6 ? {} : { metadata: index === 7 ? null : { extra: ['opaque'] } }),
         ...(index === 6 ? {} : { createdAt: index >= 7 ? 'invalid' : '2026-01-02T00:00:00.000Z' }),
-      })) });
+      })) } });
     }
     unexpected.push(url.pathname); return route.abort();
   });
@@ -45,7 +45,7 @@ for (const { failed, label } of [{ failed: false, label: 'empty list' }, { faile
       const url = new URL(route.request().url());
       if (url.origin === 'http://127.0.0.1:4201' && !url.pathname.startsWith('/api')) return route.continue();
       if (url.origin === 'http://127.0.0.1:39999' && route.request().method() === 'GET') {
-        if (url.pathname === '/api/history') return route.fulfill({ status: failed ? 500 : 200, json: failed ? { message: 'Internal server error' } : [] });
+        if (url.pathname === '/api/history/page') return route.fulfill({ status: failed ? 500 : 200, json: failed ? { message: 'Internal server error' } : { records: [] } });
         if (url.pathname === '/api/dashboard/summary') return route.fulfill({ json: { balance: 0, openDebts: 0, paidIncome: 0, expenses: 0, membersCount: 0 } });
       }
       unexpected.push(url.pathname); return route.abort();

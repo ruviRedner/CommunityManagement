@@ -20,3 +20,8 @@ export interface HistoryRecord {
   metadata?: unknown;
   createdAt?: string | null;
 }
+
+export interface HistoryPage {
+  records: HistoryRecord[];
+  nextCursor?: string;
+}

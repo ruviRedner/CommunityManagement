@@ -19,6 +19,8 @@ export type HistoryRecordDocument = HydratedDocument<HistoryRecord>;
   versionKey: false,
 })
 export class HistoryRecord {
+  declare createdAt?: Date | null;
+
   @Prop({
     type: String,
     enum: Object.values(HISTORY_ACTION),

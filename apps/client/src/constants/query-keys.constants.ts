@@ -17,5 +17,6 @@ export const QUERY_KEYS = {
   },
   history: {
     all: ['history'],
+    pages: ['history', 'pages'],
   },
 } as const;

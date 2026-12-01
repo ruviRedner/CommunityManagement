@@ -51,7 +51,8 @@ const test = base.extend<{ api: State }>({
         await gate;
         return route.fulfill({ status, json: status === 200 ? [{ _id: '507f1f77bcf86cd799439011', firstName, lastName: 'Member', phone: '0501234567', notes: '', createdAt: '2026-01-01', updatedAt: '2026-01-01' }] : { message: 'Unauthorized' } });
       }
-      if (['/api/charges', '/api/guests/recent', '/api/history', '/api/expenses'].includes(url.pathname)) return route.fulfill({ json: [] });
+      if (url.pathname === '/api/history/page') return route.fulfill({ json: { records: [] } });
+      if (['/api/charges', '/api/guests/recent', '/api/expenses'].includes(url.pathname)) return route.fulfill({ json: [] });
       api.unexpected.push(url.pathname); return route.abort();
     });
     await use(api);

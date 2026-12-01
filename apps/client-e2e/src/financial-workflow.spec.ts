@@ -62,7 +62,7 @@ test('payments and expense deletion refresh fresh dashboard/history caches witho
     if (url.origin === 'http://127.0.0.1:39999') {
       if (request.method() === 'GET') {
         gets.set(url.pathname, (gets.get(url.pathname) ?? 0) + 1);
-        const responses: Record<string, unknown> = { '/api/dashboard/summary': summaries[stage], '/api/charges': rows, '/api/expenses': expenses, '/api/history': history, '/api/members': members, '/api/guests/recent': [guest] };
+        const responses: Record<string, unknown> = { '/api/dashboard/summary': summaries[stage], '/api/charges': rows, '/api/expenses': expenses, '/api/history/page': { records: history }, '/api/members': members, '/api/guests/recent': [guest] };
         if (Object.prototype.hasOwnProperty.call(responses, url.pathname)) return route.fulfill({ json: responses[url.pathname] });
       }
       const expected = [{ method: 'PATCH', path: '/api/charges/charge1/pay' }, { method: 'PATCH', path: '/api/charges/charge2/pay' }, { method: 'DELETE', path: '/api/expenses/expense2' }][stage];
@@ -96,7 +96,7 @@ test('payments and expense deletion refresh fresh dashboard/history caches witho
   expect(gets.get('/api/dashboard/summary')).toBe(initialSummaryGets);
   for (const [index, description] of ['Member event', 'Guest event'].entries()) {
     const previousSummary = getCount(gets, '/api/dashboard/summary');
-    const previousHistory = getCount(gets, '/api/history');
+    const previousHistory = getCount(gets, '/api/history/page');
     await navigate(page, 'חיובים');
     const card = page.getByRole('article').filter({ has: page.getByText(description, { exact: true }) });
     // Rendering the pending card proves the initial GET has been consumed.
@@ -116,10 +116,10 @@ test('payments and expense deletion refresh fresh dashboard/history caches witho
     await navigate(page, 'היסטוריה');
     await expect(page.getByText(additions[index].description, { exact: true })).toBeVisible();
     await expect(page.getByText(additions[index].description, { exact: true })).toHaveCount(1);
-    expect(gets.get('/api/history')).toBeGreaterThan(previousHistory);
+    expect(gets.get('/api/history/page')).toBeGreaterThan(previousHistory);
   }
   const previousSummary = getCount(gets, '/api/dashboard/summary');
-  const previousHistory = getCount(gets, '/api/history');
+  const previousHistory = getCount(gets, '/api/history/page');
   await navigate(page, 'הוצאות');
   await expect(page.getByRole('article').filter({ hasText: 'Expense B' })).toBeVisible();
   const previousExpenses = getCount(gets, '/api/expenses');
@@ -132,7 +132,7 @@ test('payments and expense deletion refresh fresh dashboard/history caches witho
   await navigate(page, 'היסטוריה');
   await expect(page.getByText(additions[2].description, { exact: true })).toBeVisible();
   await expect(page.getByText('נוספה הוצאה בסך ₪10.1 עבור Expense B', { exact: true })).toBeVisible();
-  expect(gets.get('/api/history')).toBeGreaterThan(previousHistory);
+  expect(gets.get('/api/history/page')).toBeGreaterThan(previousHistory);
   await expect(page.getByRole('article')).toHaveCount(11);
   expect(mutations).toEqual([
     { method: 'PATCH', path: '/api/charges/charge1/pay', csrf: 'synthetic-csrf', body: null },

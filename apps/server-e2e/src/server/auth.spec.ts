@@ -10,7 +10,7 @@ const routes = [
   ['get', '/api'], ['get', '/api/members'], ['post', '/api/members'],
   ['get', '/api/guests/recent'], ['post', '/api/guests'], ['get', '/api/charges'], ['post', '/api/charges'],
   ['patch', `/api/charges/${id}/pay`], ['get', '/api/expenses'], ['post', '/api/expenses'], ['delete', `/api/expenses/${id}`],
-  ['get', '/api/dashboard/summary'], ['get', '/api/history'], ['get', '/api/auth/session'], ['post', '/api/auth/logout'],
+  ['get', '/api/dashboard/summary'], ['get', '/api/history'], ['get', '/api/history/page'], ['get', '/api/auth/session'], ['post', '/api/auth/logout'],
 ];
 describe('production authentication boundary on owned MongoDB', () => {
   let fixture: Awaited<ReturnType<typeof startTestApp>>;
