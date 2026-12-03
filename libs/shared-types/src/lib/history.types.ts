@@ -3,6 +3,8 @@ export type HistoryAction =
   | 'guest_created'
   | 'charge_created'
   | 'charge_paid'
+  | 'charge_whatsapp_reminder'
+  | 'member_whatsapp_settings'
   | 'expense_created'
   | 'expense_deleted';
 

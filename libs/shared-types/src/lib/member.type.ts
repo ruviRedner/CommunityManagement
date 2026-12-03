@@ -3,6 +3,7 @@ export interface Member {
   firstName: string;
   lastName: string;
   phone: string;
+  whatsappSimulationEnabled?: true;
   notes: string | null;
   createdAt: string;
   updatedAt: string;

@@ -36,6 +36,21 @@ export class Member {
     default: '',
   })
   notes!: string;
+
+  @Prop({ type: { _id: false, phone: String, sender: String, version: String, evidence: String, givenAt: Date, recordedAt: Date, revokedAt: Date }, select: false })
+  whatsappConsent?: {
+    phone: string;
+    sender: string;
+    version: string;
+    evidence: string;
+    givenAt: Date;
+    recordedAt: Date;
+    revokedAt?: Date;
+  };
+
+  @Prop({ type: String, select: false })
+  whatsappRevision?: string;
+
 }
 
 export const MemberSchema = SchemaFactory.createForClass(Member);

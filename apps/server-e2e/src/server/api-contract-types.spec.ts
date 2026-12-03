@@ -18,6 +18,8 @@ it('covers every backend history action and nullable/opaque wire values', () => 
   const actions = {
     member_created: true, guest_created: true, charge_created: true,
     charge_paid: true, expense_created: true, expense_deleted: true,
+    charge_whatsapp_reminder: true,
+    member_whatsapp_settings: true,
   } satisfies Record<HistoryAction, boolean>;
   expect(Object.keys(actions).sort()).toEqual(Object.values(HISTORY_ACTION).sort());
   const input: CreateMemberInput = { firstName: 'Test', lastName: 'Member', phone: '0501234567', notes: null };

@@ -1,3 +1,4 @@
+import type { ReminderAttemptState } from '@community-management/shared-types';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, SchemaTypes, Types } from 'mongoose';
 
@@ -24,6 +25,7 @@ export type PayerType = (typeof PAYER_TYPE)[keyof typeof PAYER_TYPE];
   versionKey: false,
 })
 export class Charge {
+  declare createdAt?: Date;
   @Prop({
     type: String,
     enum: Object.values(PAYER_TYPE),
@@ -75,6 +77,10 @@ export class Charge {
     default: null,
   })
   paidAt!: Date | null;
+
+  @Prop({ type: { _id: false, currentAttemptId: String, state: String, startedAt: Date }, select: false })
+  whatsappReminder?: { currentAttemptId: string; state: ReminderAttemptState; startedAt: Date };
+
 }
 
 export const ChargeSchema = SchemaFactory.createForClass(Charge);

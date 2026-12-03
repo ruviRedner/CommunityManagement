@@ -1,3 +1,4 @@
+import type { ReminderAvailability } from './whatsapp-reminder.types';
 import { ChargeMember } from './member.type';
 
 export type PayerType = 'member' | 'guest';
@@ -18,6 +19,7 @@ export interface Charge {
   amount: number;
   description: string;
   status: ChargeStatus;
+  whatsappReminder?: ReminderAvailability;
   paidAt: string | null;
   createdAt: string;
   updatedAt: string;

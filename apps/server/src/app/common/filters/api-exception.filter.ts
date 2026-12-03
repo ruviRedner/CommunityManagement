@@ -1,3 +1,4 @@
+import { ReminderConflict } from '../../modules/charges/services/whatsapp-reminders.service';
 import { constants as zlibConstants } from 'node:zlib';
 import {
   ArgumentsHost,
@@ -115,7 +116,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
       if (status === 429) adapter.setHeader(response, 'Retry-After', '900');
       adapter.reply(
         response,
-        { statusCode: status, message, ...(error ? { error } : {}) },
+        { statusCode: status, message, ...(error ? { error } : {}), ...(exception instanceof ReminderConflict ? { reminderReason: exception.reason } : {}) },
         status,
       );
     } else {

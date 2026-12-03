@@ -1,3 +1,5 @@
+import { SendWhatsAppReminderDto } from './dto/send-whatsapp-reminder.dto';
+import { WhatsAppRemindersService } from './services/whatsapp-reminders.service';
 import { ParseMongoIdPipe } from '../../common/pipes/parse-mongo-id.pipe';
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -9,7 +11,20 @@ import { Charge } from './schemas/charge.schema';
 @ApiTags('Charges')
 @Controller('charges')
 export class ChargesController {
-  constructor(private readonly chargesService: ChargesService) {}
+  constructor(
+    private readonly chargesService: ChargesService,
+    private readonly reminders: WhatsAppRemindersService,
+  ) {}
+
+  @Get(':id/whatsapp-reminder')
+  reminderPreview(@Param('id', ParseMongoIdPipe) id: string) {
+    return this.reminders.preview(id);
+  }
+
+  @Post(':id/whatsapp-reminder')
+  sendReminder(@Param('id', ParseMongoIdPipe) id: string, @Body() input: SendWhatsAppReminderDto) {
+    return this.reminders.send(id, input);
+  }
 
   @Post()
   @ApiOperation({
@@ -27,8 +42,17 @@ export class ChargesController {
   @ApiOperation({
     summary: 'Get all charges',
   })
-  findAll() {
-    return this.chargesService.findAll();
+  async findAll() {
+    const [charges, availability] = await Promise.all([
+      this.chargesService.findAll(),
+      this.reminders.availability(),
+    ]);
+    return charges.map((charge) => {
+      const reminder = availability.get(String(charge._id));
+      return reminder && charge.status === 'pending'
+        ? { ...charge.toObject(), whatsappReminder: reminder }
+        : charge;
+    });
   }
 
   @Patch(':id/pay')

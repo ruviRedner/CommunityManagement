@@ -121,7 +121,7 @@ export const MembersPage = () => {
       />
       <MemberDetailsDrawer
         charges={charges}
-        member={selectedMember}
+        member={members.find((member) => member._id === selectedMember?._id) ?? null}
         onClose={() => {
           setSelectedMember(null);
           requestAnimationFrame(() =>

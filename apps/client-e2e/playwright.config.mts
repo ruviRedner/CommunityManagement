@@ -11,7 +11,7 @@ export default defineConfig({
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
   },
-  webServer: {
+  webServer: process.env['WHATSAPP_LOCAL_UI'] === '1' ? undefined : {
     command: 'node node_modules/vite/bin/vite.js --config apps/client/vite.config.mts --host 127.0.0.1 --port 4201 --strictPort',
     url: 'http://127.0.0.1:4201',
     reuseExistingServer: false,

@@ -3,6 +3,8 @@ export const HISTORY_ACTION = {
   guestCreated: 'guest_created',
   chargeCreated: 'charge_created',
   chargePaid: 'charge_paid',
+  chargeWhatsappReminder: 'charge_whatsapp_reminder',
+  memberWhatsappSettings: 'member_whatsapp_settings',
   expenseCreated: 'expense_created',
   expenseDeleted: 'expense_deleted',
 } as const;

@@ -1,3 +1,4 @@
+import { MemberReminderSettingsService } from './member-reminder-settings.service';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
@@ -16,6 +17,6 @@ import { HistoryModule } from '../history/history.module';
     HistoryModule,
   ],
   controllers: [MembersController],
-  providers: [MembersService],
+  providers: [MembersService, MemberReminderSettingsService],
 })
 export class MembersModule {}

@@ -1,3 +1,5 @@
+import { ConfigService } from '@nestjs/config';
+import { fakeWhatsAppEnabled } from '../whatsapp/whatsapp.config';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -16,6 +18,7 @@ export class MembersService {
     @InjectModel(Member.name)
     private readonly memberModel: Model<MemberDocument>,
     private readonly historyService: HistoryService,
+    private readonly config: ConfigService,
   ) {}
 
   async create(createMemberDto: CreateMemberDto): Promise<MemberDocument> {
@@ -36,7 +39,10 @@ export class MembersService {
     return savedMember;
   }
 
-  async findAll(): Promise<MemberDocument[]> {
-    return this.memberModel.find().sort({ createdAt: -1 }).exec();
+  async findAll() {
+    const members = await this.memberModel.find().sort({ createdAt: -1 }).exec();
+    return fakeWhatsAppEnabled(this.config)
+      ? members.map((member) => ({ ...member.toObject(), whatsappSimulationEnabled: true }))
+      : members;
   }
 }

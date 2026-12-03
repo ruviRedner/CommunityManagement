@@ -1,7 +1,8 @@
-import { formatAmount } from '@community-management/shared-types';
+import { formatAmount, formatReminderDate } from '@community-management/shared-types';
 import type { Charge } from '@community-management/shared-types';
 import { Button, Tag } from 'antd';
 
+import { ChargeReminderAction } from './ChargeReminderAction';
 import styles from './MemberChargesCard.module.scss';
 
 interface ChargeRowProps {
@@ -18,7 +19,7 @@ export const ChargeRow = ({ charge, isPaying, onPay }: ChargeRowProps) => {
       <div className={styles.chargeDetails}>
         <strong>{charge.description}</strong>
 
-        <span>{new Date(charge.createdAt).toLocaleDateString('he-IL')}</span>
+        <span>{formatReminderDate(charge.createdAt)}</span>
       </div>
 
       <div className={styles.chargeActions}>
@@ -41,6 +42,7 @@ export const ChargeRow = ({ charge, isPaying, onPay }: ChargeRowProps) => {
           </Button>
         )}
       </div>
+      {charge.payerType === 'member' && <ChargeReminderAction charge={charge} />}
     </div>
   );
 };

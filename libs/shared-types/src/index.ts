@@ -7,3 +7,5 @@ export * from './lib/history.types';
 export * from './lib/money';
 
 export * from './lib/auth.types';
+
+export * from './lib/whatsapp-reminder.types';

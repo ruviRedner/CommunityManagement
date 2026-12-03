@@ -71,6 +71,7 @@ export async function startTestApp(afterDatabaseStart?: (port: number) => void, 
       if (key.startsWith('MONGOMS_')) delete process.env[key];
     }
     process.env.NODE_ENV = 'test';
+    process.env.WHATSAPP_REMINDER_MODE = '';
     process.env.ADMIN_USERNAME = `test_${randomUUID().replace(/-/g, '')}`;
     const password = randomUUID() + randomUUID();
     // eslint-disable-next-line @nx/enforce-module-boundaries

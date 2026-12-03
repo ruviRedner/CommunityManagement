@@ -2,6 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
+import { ConfigService } from '@nestjs/config';
+import { fakeWhatsAppEnabled } from './app/modules/whatsapp/whatsapp.config';
 import { setServers } from 'node:dns';
 import { extname, resolve } from 'node:path';
 import { AppModule } from './app/app.module';
@@ -51,7 +53,12 @@ const bootstrap = async (): Promise<void> => {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   configureApp(app);
   if (process.env.SERVE_CLIENT === 'true') serveClient(app);
-  await app.listen(Number(process.env.PORT) || 3000);
+  const port = Number(process.env.PORT) || 3000;
+  if (fakeWhatsAppEnabled(app.get(ConfigService))) {
+    await app.listen(port, '127.0.0.1');
+  } else {
+    await app.listen(port);
+  }
 };
 
 void bootstrap();

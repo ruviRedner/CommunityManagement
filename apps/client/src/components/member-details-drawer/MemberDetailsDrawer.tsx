@@ -1,11 +1,13 @@
 import {
   formatMoney,
   formatAmount,
+  formatReminderDate,
   trySumAmounts,
 } from '@community-management/shared-types';
 import type { Charge, Member } from '@community-management/shared-types';
 import { Descriptions, Empty, Tag } from 'antd';
 
+import { MemberReminderSettings } from './MemberReminderSettings';
 import { ResponsiveDrawer } from '../responsive-drawer/ResponsiveDrawer';
 import styles from './MemberDetailsDrawer.module.scss';
 
@@ -65,6 +67,8 @@ export const MemberDetailsDrawer = ({
         ]}
       />
 
+      {member.whatsappSimulationEnabled && <MemberReminderSettings key={member._id} memberId={member._id} />}
+
       <h3 className={styles.heading}>חיובים</h3>
 
       {memberCharges.length === 0 ? (
@@ -76,7 +80,7 @@ export const MemberDetailsDrawer = ({
               <div>
                 <strong>{charge.description}</strong>
                 <span>
-                  {new Date(charge.createdAt).toLocaleDateString('he-IL')}
+                  {formatReminderDate(charge.createdAt)}
                 </span>
               </div>
 

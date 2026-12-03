@@ -114,3 +114,22 @@
     margin-inline-start: auto;
   }
 }
+
+.reminder:empty {
+  display: none;
+}
+
+.reminder {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.reminderAction {
+  min-block-size: 44px;
+}
+
+@media (max-width: 480px) {
+  .reminderAction {
+    width: 100%;
+  }
+}
