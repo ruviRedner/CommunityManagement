@@ -1,0 +1,51 @@
+.root {
+  :global(.ant-drawer-title) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.ant-drawer-close) {
+    inline-size: 44px;
+    block-size: 44px;
+    flex: none;
+  }
+
+  :global(.ant-drawer-body) {
+    min-block-size: 0;
+    padding: 16px max(16px, env(safe-area-inset-left))
+      calc(16px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-right));
+    scroll-padding-block: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.ant-drawer-footer) {
+    padding: 12px max(16px, env(safe-area-inset-left))
+      calc(12px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-right));
+  }
+
+  :global(.ant-form-item) {
+    scroll-margin-block: 12px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .root {
+    :global(.ant-drawer-content-wrapper) {
+      display: flex;
+      max-block-size: min(
+        100% - env(safe-area-inset-top),
+        var(--drawer-viewport, 100dvh) - env(safe-area-inset-top)
+      );
+    }
+
+    :global(.ant-drawer-section) {
+      flex: 1;
+      block-size: auto;
+      min-block-size: 0;
+      overflow: hidden;
+      border-radius: 20px 20px 0 0;
+    }
+  }
+}

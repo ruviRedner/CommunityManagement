@@ -1,0 +1,33 @@
+@use './reset';
+@use './variables' as variables;
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: variables.$color-background;
+  color: variables.$color-text;
+}
+
+#root {
+  min-inline-size: 0;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid #2872b8;
+  outline-offset: 2px;
+}
+
+.full-screen-state {
+  display: grid;
+  min-block-size: 100dvh;
+  place-items: center;
+  padding: 16px;
+}
+
+.page-primary-action {
+  min-block-size: 44px;
+}

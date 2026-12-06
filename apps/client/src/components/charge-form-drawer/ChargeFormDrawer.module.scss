@@ -1,0 +1,16 @@
+.fullWidth {
+  width: 100%;
+}
+
+.payerOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+
+  label {
+    display: inline-flex;
+    min-block-size: 44px;
+    align-items: center;
+    margin: 0;
+  }
+}

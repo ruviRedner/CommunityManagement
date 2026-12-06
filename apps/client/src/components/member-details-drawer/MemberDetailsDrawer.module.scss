@@ -1,0 +1,37 @@
+@use '../../styles/variables' as variables;
+
+.heading {
+  margin: 24px 0 12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.charge {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid variables.$color-border;
+}
+
+.charge > div {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.charge span {
+  color: variables.$color-text-secondary;
+  font-size: 12px;
+}
+
+.amount {
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}

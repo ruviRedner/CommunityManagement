@@ -1,0 +1,63 @@
+@use '../../styles/variables' as variables;
+
+.navigation {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px max(6px, env(safe-area-inset-left))
+    calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+  border-block-start: 1px solid variables.$color-border;
+  background: variables.$color-surface;
+}
+
+.item {
+  display: flex;
+  min-block-size: 54px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  border-radius: variables.$border-radius-md;
+  color: variables.$color-text-secondary;
+  text-decoration: none;
+}
+
+.icon {
+  display: grid;
+  font-size: 21px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.item:focus-visible {
+  outline-offset: -3px;
+}
+
+.item:hover,
+.active {
+  background: #e9f0f8;
+  color: variables.$color-primary;
+}
+
+@media (min-width: 1024px) {
+  .navigation {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 20px 14px;
+    border: 0;
+  }
+
+  .item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-inline: 14px;
+  }
+
+  .label {
+    font-size: 16px;
+  }
+}

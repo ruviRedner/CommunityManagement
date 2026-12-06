@@ -1,0 +1,79 @@
+@use '../../styles/variables' as variables;
+
+.layout {
+  display: grid;
+  block-size: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  min-block-size: variables.$header-height;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: calc(8px + env(safe-area-inset-top)) 8px;
+  padding-inline: max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-left));
+  background: variables.$color-primary;
+  color: variables.$color-surface;
+}
+
+.title {
+  min-inline-size: 0;
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.logout {
+  flex: none;
+}
+
+.logout:focus-visible {
+  outline-color: white;
+}
+
+.content {
+  min-inline-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-left));
+}
+
+.workspace {
+  max-inline-size: 1200px;
+  min-block-size: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.navigation {
+  min-inline-size: 0;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template: auto minmax(0, 1fr) / 216px minmax(0, 1fr);
+  }
+
+  .header {
+    grid-area: 1 / 1 / 2 / -1;
+    padding-inline: 28px;
+  }
+
+  .content {
+    grid-area: 2 / 2;
+    padding-inline: clamp(24px, 3vw, 48px);
+  }
+
+  .navigation {
+    grid-area: 2 / 1;
+    overflow: auto;
+    background: variables.$color-surface;
+    border-inline-end: 1px solid variables.$color-border;
+  }
+}

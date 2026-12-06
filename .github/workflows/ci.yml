@@ -1,0 +1,80 @@
+name: MVP verification
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Select pinned Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Verify toolchain
+        run: |
+          test "$(node --version)" = "v$(cat .nvmrc)"
+          test "$(npm --version)" = '10.9.9'
+      - name: Install locked dependencies
+        timeout-minutes: 8
+        run: |
+          npm ci
+          git diff --cached --quiet --exit-code HEAD -- package.json package-lock.json
+          git diff --quiet --exit-code -- package.json package-lock.json
+      - name: Build all projects
+        timeout-minutes: 5
+        run: ./node_modules/.bin/nx run-many -t build -p client,server,shared-types --skip-nx-cache
+      - name: Lint all projects
+        timeout-minutes: 5
+        run: ./node_modules/.bin/nx run-many -t lint -p client,server,shared-types,client-e2e,server-e2e --skip-nx-cache
+      - name: Native TypeScript checks
+        timeout-minutes: 5
+        run: |
+          for config in apps/client/tsconfig.app.json apps/server/tsconfig.app.json libs/shared-types/tsconfig.lib.json apps/server-e2e/tsconfig.spec.json apps/client-e2e/tsconfig.json; do
+            echo "Checking $config"
+            ./node_modules/.bin/tsc --noEmit -p "$config"
+          done
+      - name: Backend E2E (owned temporary replica sets)
+        timeout-minutes: 10
+        run: ./node_modules/.bin/nx run server-e2e:e2e --skip-nx-cache
+      - name: Provision locked Chromium
+        timeout-minutes: 8
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Frontend E2E (mocked HTTP APIs)
+        timeout-minutes: 12
+        run: ./node_modules/.bin/playwright test --config apps/client-e2e/playwright.config.mts --workers=1 --retries=0 --global-timeout=600000 --trace=off --reporter=line
+      # Never upload traces, HTTP dumps, browser profiles, .env files, or database data.
+      # Fixtures clean up normally; runner disposal bounds resources on cancellation.
+      # An integrity check, not a security sandbox against malicious PR code.
+      - name: Verify repository integrity
+        run: |
+          git diff --cached --quiet --exit-code HEAD --
+          git diff --quiet --exit-code --
+          unexpected=$(git ls-files --others --exclude-standard)
+          if [[ -n "$unexpected" ]]; then
+            echo '::error::Unexpected nonignored untracked files were generated.'
+            exit 1
+          fi

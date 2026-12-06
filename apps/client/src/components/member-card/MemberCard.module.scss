@@ -1,0 +1,71 @@
+@use '../../styles/variables' as variables;
+
+.card {
+  display: flex;
+  min-height: 104px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  background: variables.$color-surface;
+  box-shadow: variables.$shadow-card;
+}
+
+.avatar {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(18 59 102 / 10%);
+  color: variables.$color-primary;
+  font-size: 22px;
+}
+
+.details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.name {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+
+.phone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: variables.$color-text-secondary;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.openDebt,
+.noDebt,
+.unavailable {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.openDebt {
+  color: #a3290b;
+}
+
+.noDebt {
+  color: #2a710b;
+}
+
+.unavailable {
+  color: variables.$color-text-secondary;
+}
+
+.detailsAction {
+  flex: none;
+  min-block-size: 44px;
+}

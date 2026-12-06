@@ -1,0 +1,17 @@
+.container {
+  position: relative;
+  display: grid;
+  min-block-size: 100dvh;
+  place-items: center;
+  background: white;
+}
+
+.logo {
+  position: absolute;
+  inset-block-end: calc(50% + 28px);
+  inset-inline: 0;
+  inline-size: min(65vw, 280px);
+  max-block-size: 35dvh;
+  margin-inline: auto;
+  object-fit: contain;
+}

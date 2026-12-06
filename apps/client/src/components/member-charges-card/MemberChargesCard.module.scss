@@ -1,0 +1,121 @@
+@use '../../styles/variables' as variables;
+
+.collapse,
+.singleCard {
+  border: 1px solid variables.$color-border;
+  border-radius: variables.$border-radius-lg;
+  background: variables.$color-surface;
+  box-shadow: variables.$shadow-card;
+}
+
+.singleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  min-inline-size: 0;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.identity,
+.summary,
+.chargeDetails,
+.chargeActions {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.name {
+  font-size: 16px;
+}
+
+.phone,
+.note,
+.summary span,
+.charge span {
+  color: variables.$color-text-secondary;
+  font-size: 12px;
+}
+
+.summary,
+.chargeActions {
+  align-items: flex-end;
+}
+
+.summary strong {
+  color: variables.$color-primary;
+  font-size: 18px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.charge {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid variables.$color-border;
+}
+
+.charge:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.summary strong,
+.chargeActions strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.chargeActions {
+  flex: none;
+}
+
+.payAction,
+.reminderAction {
+  min-block-size: 44px;
+}
+
+@media (max-width: 480px) {
+  .charge {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chargeActions {
+    align-items: center;
+    flex-flow: row wrap;
+    gap: 8px;
+  }
+
+  .reminderAction {
+    flex-basis: 100%;
+  }
+
+  .payAction {
+    margin-inline-start: auto;
+  }
+}
